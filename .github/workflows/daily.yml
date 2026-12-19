@@ -18,4 +18,6 @@ jobs:
       - name: Lançar análise
         run: |
           if [ -z "${{ secrets.APP_URL }}" ]; then exit 0; fi
+          # Sem ADMIN_TOKEN, o servidor faz a análise sozinho ao acordar (se a última tiver mais de 20 h).
+          if [ -z "${{ secrets.ADMIN_TOKEN }}" ]; then echo "ADMIN_TOKEN não definido: análise automática ao acordar"; exit 0; fi
           curl -fsS -X POST --max-time 60 -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" "${{ secrets.APP_URL }}/api/run"
