@@ -14,6 +14,10 @@ Aplicação web instalável (PWA) para telemóvel e computador que, todos os dia
 
 ## Publicar no Render (≈10 minutos)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Jf19711/futebol-predictor-2.0)
+
+Se deixar `DATABASE_URL` vazio, a app funciona com SQLite temporário (os dados perdem-se quando o Render reinicia).
+
 1. **Base de dados persistente (recomendado)**: crie uma base PostgreSQL grátis em [neon.tech](https://neon.tech) e copie o *connection string* (`postgresql://...`).
    (As bases grátis do próprio Render expiram após 30 dias.)
 2. **Chave API-Football (opcional)**: registe-se em [dashboard.api-football.com](https://dashboard.api-football.com) e copie a chave. O plano grátis tem 100 pedidos/dia; a app usa ~15–30 por execução. Sem chave, a app usa o football-data.co.uk.

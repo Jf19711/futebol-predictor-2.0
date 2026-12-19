@@ -23,7 +23,7 @@ ALL_LEAGUES = {
 
 DEFAULT_LEAGUES = "P1,E0,E1,SP1,I1,D1,F1,N1,B1,T1,SC0"
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./predictor.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip() or "sqlite:///./predictor.db"
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL[len("postgres://"):]
 elif DATABASE_URL.startswith("postgresql://"):
@@ -41,7 +41,7 @@ AUTO_RUN_HOURS = float(os.getenv("AUTO_RUN_HOURS", "20"))
 TIMEZONE = os.getenv("TZ_DISPLAY", "Europe/Lisbon")
 
 # --- API-Football (api-sports.io) ---
-API_FOOTBALL_KEY = os.getenv("API_FOOTBALL_KEY", "")
+API_FOOTBALL_KEY = os.getenv("API_FOOTBALL_KEY", "").strip()
 API_FOOTBALL_BASE = os.getenv("API_FOOTBALL_BASE", "https://v3.football.api-sports.io")
 # Máximo de pedidos por execução (plano grátis = 100/dia)
 API_FOOTBALL_MAX_CALLS = int(os.getenv("API_FOOTBALL_MAX_CALLS", "40"))
