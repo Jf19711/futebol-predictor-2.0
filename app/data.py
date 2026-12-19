@@ -14,6 +14,7 @@ from sqlalchemy import select
 
 from . import config
 from .db import Fixture, Match
+from .model import CARD_LINES, CORNER_LINES
 from .teams import match_team
 
 log = logging.getLogger("predictor.data")
@@ -281,6 +282,19 @@ def fixtures_from_api(session, leagues, today: date, days: int, logf=print) -> t
     return out, api
 
 
+def _total_key(prefix: str, val: str, lines) -> str | None:
+    parts = val.split()
+    if len(parts) != 2 or parts[0] not in ("Over", "Under"):
+        return None
+    try:
+        line = float(parts[1])
+    except ValueError:
+        return None
+    if line not in lines:
+        return None
+    return f"{prefix}_{parts[0][0]}{line}"
+
+
 def average_odds(bookmakers: list) -> dict:
     """Média e máximo das odds entre casas para 1X2, Over/Under 2.5 e Ambas Marcam."""
     acc: dict[str, list[float]] = {}
@@ -300,6 +314,10 @@ def average_odds(bookmakers: list) -> dict:
                     key = {"Over 2.5": "O25", "Under 2.5": "U25"}.get(val)
                 elif name == "both teams score":
                     key = {"Yes": "BTTS_Y", "No": "BTTS_N"}.get(val)
+                elif name in ("corners over under", "corners over/under", "total corners"):
+                    key = _total_key("CRN", val, CORNER_LINES)
+                elif name in ("cards over/under", "cards over under", "total cards", "yellow cards over/under"):
+                    key = _total_key("CRD", val, CARD_LINES)
                 if key:
                     acc.setdefault(key, []).append(odd)
     res = {}

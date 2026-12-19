@@ -8,7 +8,7 @@ import numpy as np
 
 from app.model import market_probs, score_matrix
 
-COLS = ["Div", "Date", "Time", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR", "HC", "AC",
+COLS = ["Div", "Date", "Time", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR", "HC", "AC", "HY", "AY",
         "AvgH", "AvgD", "AvgA", "Avg>2.5", "Avg<2.5"]
 
 
@@ -44,7 +44,8 @@ def make(out_dir: str, leagues=("P1", "E0"), today: date = date.today(), seed=1)
                 if d < today:
                     hg, ag = rng.poisson(lh), rng.poisson(la)
                     row.update(FTHG=hg, FTAG=ag, FTR="H" if hg > ag else "D" if hg == ag else "A",
-                               HC=rng.poisson(5), AC=rng.poisson(4))
+                               HC=rng.poisson(5.5 + att[h] * 4), AC=rng.poisson(4.5 + att[a] * 4),
+                               HY=rng.poisson(1.8), AY=rng.poisson(2.1))
                     rows.append(row)
                 elif d <= today + timedelta(days=3):
                     fixtures.append(row)

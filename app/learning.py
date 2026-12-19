@@ -12,7 +12,7 @@ from math import exp, log, sqrt
 import numpy as np
 
 from . import config
-from .model import MARKET_SELECTIONS, ODDS_KEYS, implied_probs, kelly_fraction
+from .model import MARKET_SELECTIONS, ODDS_KEYS, TOTAL_MARKETS, implied_probs, kelly_fraction
 
 DEFAULT_STATE = {
     "markets": {
@@ -25,6 +25,10 @@ DEFAULT_STATE = {
     "max_odds": 6.0,
     "min_prob": 0.20,
 }
+# cantos/cartões: mercados menos líquidos -> margem inicial mais exigente
+for _m in TOTAL_MARKETS:
+    DEFAULT_STATE["markets"][_m] = {"calib": None, "blend": 0.5, "min_edge": max(config.MIN_EDGE, 0.08), "n": 0}
+
 MIN_SAMPLES_CALIB = 300
 MIN_SAMPLES_BLEND = 300
 MIN_PICKS_EDGE = 60
@@ -53,6 +57,8 @@ def evaluate(probs: dict, odds: dict, state: dict) -> list[dict]:
     imp = implied_probs(odds or {})
     out = []
     for market, sels in MARKET_SELECTIONS.items():
+        if any((market, s) not in probs for s in sels):
+            continue
         ms = state["markets"].get(market, DEFAULT_STATE["markets"][market])
         cal = {s: calibrate(probs[(market, s)], ms.get("calib")) for s in sels}
         tot = sum(cal.values())
@@ -178,7 +184,14 @@ def reliability(p, y, bins=10):
     return out
 
 
-def selection_won(market: str, sel: str, hg: int, ag: int) -> int:
+def selection_won(market: str, sel: str, hg: int, ag: int, stats: dict | None = None) -> int | None:
+    """stats: {"corners": total, "cards": total} para os mercados de totais. None = impossível resolver."""
+    if market in TOTAL_MARKETS:
+        stat, line = TOTAL_MARKETS[market]
+        tot = (stats or {}).get(stat)
+        if tot is None:
+            return None
+        return int((tot > line) == (sel == "O"))
     if market == "1X2":
         return int((sel == "H" and hg > ag) or (sel == "D" and hg == ag) or (sel == "A" and hg < ag))
     if market == "OU25":

@@ -95,3 +95,25 @@ def test_learning_and_bankroll():
     assert rp["n_bets"] == 300 and rp["final"] >= 0
     mc = monte_carlo(picks, n_bets=100, n_sims=50)
     assert 0 <= mc["prob_profit"] <= 1
+
+
+def test_totals_corners_cards():
+    from app.model import fit_counts, total_market_probs, total_over_prob
+    # Poisson: P(X>9.5) com λ=10 ≈ 0.542
+    assert abs(total_over_prob(10, 1.0, 9.5) - 0.5421) < 0.001
+    # sobredispersão aumenta as caudas
+    assert total_over_prob(10, 1.8, 13.5) > total_over_prob(10, 1.0, 13.5)
+    rng = np.random.default_rng(3)
+    teams = ["A", "B", "C", "D", "E", "F"]
+    rows, d = [], datetime(2025, 8, 1)
+    for k in range(300):
+        h, a = rng.choice(teams, 2, replace=False)
+        rows.append(dict(date=d + timedelta(days=k), home=h, away=a, fthg=1, ftag=1,
+                         hc=rng.poisson(7 if h == "A" else 5), ac=rng.poisson(4), hy=rng.poisson(2), ay=rng.poisson(2)))
+    cms = {st: fit_counts(rows, "X", d + timedelta(days=400), st) for st in ("corners", "cards")}
+    probs, info = total_market_probs(cms, "A", "B")
+    assert abs(probs[("CRN95", "O")] + probs[("CRN95", "U")] - 1) < 1e-9
+    assert info["corners"]["home"] > info["corners"]["away"]
+    assert selection_won("CRN95", "O", 1, 0, {"corners": 10}) == 1
+    assert selection_won("CRD45", "U", 1, 0, {"cards": 5}) == 0
+    assert selection_won("CRD45", "U", 1, 0, {}) is None

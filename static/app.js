@@ -2,6 +2,11 @@
 const $ = (s, el = document) => el.querySelector(s);
 const MK = {"1X2": "Resultado", "OU25": "Golos +/-2.5", "BTTS": "Ambas marcam"};
 const SEL = {"1X2": {H: "Casa", D: "Empate", A: "Fora"}, "OU25": {O: "Mais 2.5", U: "Menos 2.5"}, "BTTS": {Y: "Sim", N: "Não"}};
+[["CRN", "Cantos", [8.5, 9.5, 10.5]], ["CRD", "Cartões", [3.5, 4.5, 5.5]]].forEach(([p, name, lines]) => lines.forEach(l => {
+  const code = p + String(l).replace(".", "");
+  MK[code] = `${name} +/-${l}`;
+  SEL[code] = {O: `Mais ${l}`, U: `Menos ${l}`};
+}));
 const pct = (x, d = 1) => x == null ? "—" : (x * 100).toFixed(d) + "%";
 const num = (x, d = 2) => x == null ? "—" : Number(x).toFixed(d);
 const sgn = (x, d = 1) => x == null ? "—" : `<span class="${x >= 0 ? "pos" : "neg"}">${x >= 0 ? "+" : ""}${(x * 100).toFixed(d)}%</span>`;
@@ -126,11 +131,14 @@ function gameCard(g) {
   const m = g.model || {};
   const preds = g.predictions || [];
   const has = preds.some(p => p.is_pick);
-  const rows = preds.map(p => `<tr class="${p.is_pick ? "pick" : ""}"><td>${selName(p)}</td><td>${pct(p.p_model)}</td><td>${pct(p.p_market)}</td><td><b>${pct(p.p_final)}</b></td><td>${num(p.fair_odds)}</td><td>${num(p.odds)}</td><td>${p.ev == null ? "—" : sgn(p.ev)}</td></tr>`).join("");
+  const rowsFor = list => list.map(p => `<tr class="${p.is_pick ? "pick" : ""}"><td>${selName(p)}</td><td>${pct(p.p_model)}</td><td>${pct(p.p_market)}</td><td><b>${pct(p.p_final)}</b></td><td>${num(p.fair_odds)}</td><td>${num(p.odds)}</td><td>${p.ev == null ? "—" : sgn(p.ev)}</td></tr>`).join("");
+  const rows = rowsFor(preds.filter(p => !p.market.startsWith("CR")));
+  const trows = rowsFor(preds.filter(p => p.market.startsWith("CR")));
   return `<div class="card"><div class="match"><div><span class="badge">${esc(g.league_name)}</span><span class="mut">${fmtDate(g.kickoff)}</span></div>${has ? '<span class="badge go">valor</span>' : ""}${g.score ? `<b>${g.score[0]}-${g.score[1]}</b>` : ""}</div>
     <div class="teams" style="margin:6px 0">${esc(g.home)} vs ${esc(g.away)}</div>
-    ${m.lh ? `<div class="mut">Golos esperados: ${num(m.lh)} – ${num(m.la)} · Resultados mais prováveis: ${(m.top_scores || []).slice(0, 3).map(s => `${s.score} (${pct(s.p, 0)})`).join(", ")}${m.known === false ? ' · <span class="warn">equipa com pouco histórico</span>' : ""}</div>` : '<div class="mut">Sem modelo para esta liga.</div>'}
+    ${m.lh ? `<div class="mut">Golos esperados: ${num(m.lh)} – ${num(m.la)} · Resultados mais prováveis: ${(m.top_scores || []).slice(0, 3).map(s => `${s.score} (${pct(s.p, 0)})`).join(", ")}${m.known === false ? ' · <span class="warn">equipa com pouco histórico</span>' : ""}${m.corners ? `<br>Cantos esperados: ${num(m.corners.home, 1)} – ${num(m.corners.away, 1)} (total ${num(m.corners.total, 1)})` : ""}${m.cards ? ` · Cartões esperados: ${num(m.cards.total, 1)}` : ""}</div>` : '<div class="mut">Sem modelo para esta liga.</div>'}
     ${rows ? `<details style="margin-top:8px"><summary>Probabilidades, odds justas e EV</summary><div class="scroll"><table><tr><th>Mercado</th><th>Modelo</th><th>Mercado</th><th>Final</th><th>Odd justa</th><th>Odd</th><th>EV</th></tr>${rows}</table></div></details>` : ""}
+    ${trows ? `<details><summary>Cantos e cartões</summary><div class="scroll"><table><tr><th>Mercado</th><th>Modelo</th><th>Mercado</th><th>Final</th><th>Odd justa</th><th>Odd</th><th>EV</th></tr>${trows}</table></div></details>` : ""}
   </div>`;
 }
 
@@ -173,7 +181,7 @@ loaders.bankroll = () => {
     <div class="mut" style="margin-bottom:10px">Aplica uma estratégia de stake às apostas já resolvidas (backtest ou reais) e simula milhares de futuros possíveis.</div>
     <div class="form">
       <div><label>Fonte</label><select id="bk-source"><option value="backtest">Backtest histórico</option><option value="live">Apostas reais da app</option></select></div>
-      <div><label>Mercado</label><select id="bk-market"><option value="">Todos</option><option value="1X2">Resultado</option><option value="OU25">Golos +/-2.5</option><option value="BTTS">Ambas marcam</option></select></div>
+      <div><label>Mercado</label><select id="bk-market"><option value="">Todos</option><option value="1X2">Resultado</option><option value="OU25">Golos +/-2.5</option><option value="BTTS">Ambas marcam</option>${Object.keys(MK).filter(k => k.startsWith("CR")).map(k => `<option value="${k}">${MK[k]}</option>`).join("")}</select></div>
       <div><label>Banca inicial (€)</label><input id="bk-initial" type="number" value="1000" min="1"></div>
       <div><label>Método</label><select id="bk-method"><option value="flat">Stake fixa (% banca inicial)</option><option value="percent">% da banca atual</option><option value="kelly">Kelly fracionado</option></select></div>
       <div><label>Stake (% banca)</label><input id="bk-value" type="number" value="1" step="0.1" min="0.1"></div>

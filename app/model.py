@@ -160,6 +160,20 @@ ODDS_KEYS = {("1X2", "H"): "H", ("1X2", "D"): "D", ("1X2", "A"): "A",
              ("OU25", "O"): "O25", ("OU25", "U"): "U25", ("BTTS", "Y"): "BTTS_Y", ("BTTS", "N"): "BTTS_N"}
 MARKET_SELECTIONS = {"1X2": ["H", "D", "A"], "OU25": ["O", "U"], "BTTS": ["Y", "N"]}
 
+# Mercados de totais de cantos e cartões (amarelos): código -> (estatística, linha)
+CORNER_LINES = (8.5, 9.5, 10.5)
+CARD_LINES = (3.5, 4.5, 5.5)
+TOTAL_MARKETS = {}
+for _l in CORNER_LINES:
+    TOTAL_MARKETS[f"CRN{str(_l).replace('.', '')}"] = ("corners", _l)
+for _l in CARD_LINES:
+    TOTAL_MARKETS[f"CRD{str(_l).replace('.', '')}"] = ("cards", _l)
+for _m, (_stat, _l) in TOTAL_MARKETS.items():
+    MARKET_SELECTIONS[_m] = ["O", "U"]
+    _p = "CRN" if _stat == "corners" else "CRD"
+    ODDS_KEYS[(_m, "O")] = f"{_p}_O{_l}"
+    ODDS_KEYS[(_m, "U")] = f"{_p}_U{_l}"
+
 
 def implied_probs(odds: dict) -> dict:
     out = {}
@@ -179,3 +193,70 @@ def kelly_fraction(p: float, odds: float) -> float:
     if b <= 0:
         return 0.0
     return max(0.0, (b * p - (1 - p)) / b)
+
+
+# ------------------------------------------------------------------ cantos / cartões
+STAT_FIELDS = {"corners": ("hc", "ac"), "cards": ("hy", "ay")}
+
+
+@dataclass
+class CountModel:
+    """Taxas de cantos/cartões por equipa (mesma estrutura do modelo de golos) + sobredispersão."""
+    stat: str
+    base: LeagueModel
+    phi: float  # variância / média do total (1 = Poisson)
+
+    def expected(self, home: str, away: str) -> tuple[float, float, bool]:
+        return self.base.lambdas(home, away)
+
+
+def fit_counts(matches, league: str, ref_date: datetime, stat: str) -> CountModel | None:
+    hk, ak = STAT_FIELDS[stat]
+    rows = []
+    for m in matches:
+        g = m if isinstance(m, dict) else m.__dict__
+        if g.get(hk) is None or g.get(ak) is None:
+            continue
+        rows.append(dict(date=g["date"], home=g["home"], away=g["away"], fthg=g[hk], ftag=g[ak]))
+    base = fit_league(rows, league, ref_date, prior_weight=6.0)
+    if base is None:
+        return None
+    # sobredispersão do total: média de (obs - esperado)^2 / esperado nos jogos recentes
+    recent = [r for r in rows if r["date"] < ref_date][-600:]
+    num = den = 0.0
+    for r in recent:
+        lh, la, _ = base.lambdas(r["home"], r["away"])
+        lam = lh + la
+        num += (r["fthg"] + r["ftag"] - lam) ** 2
+        den += lam
+    phi = max(1.0, min(num / den, 3.0)) if den else 1.0
+    return CountModel(stat=stat, base=base, phi=round(phi, 3))
+
+
+def total_over_prob(lam: float, phi: float, line: float) -> float:
+    """P(total > linha) com Poisson (phi=1) ou Binomial Negativa (phi>1)."""
+    from math import lgamma
+    k_max = int(line)
+    if phi <= 1.0001:
+        cdf = sum(exp(k * log(lam) - lam - lgamma(k + 1)) for k in range(k_max + 1))
+    else:
+        r = lam / (phi - 1)
+        p = r / (r + lam)
+        cdf = sum(exp(lgamma(k + r) - lgamma(r) - lgamma(k + 1) + r * log(p) + k * log(1 - p))
+                  for k in range(k_max + 1))
+    return float(min(max(1 - cdf, 0.0), 1.0))
+
+
+def total_market_probs(models: dict, home: str, away: str) -> tuple[dict, dict]:
+    """models: {"corners": CountModel|None, "cards": CountModel|None}."""
+    probs, info = {}, {}
+    for code, (stat, line) in TOTAL_MARKETS.items():
+        cm = models.get(stat)
+        if cm is None:
+            continue
+        lh, la, _ = cm.expected(home, away)
+        po = total_over_prob(lh + la, cm.phi, line)
+        probs[(code, "O")] = po
+        probs[(code, "U")] = 1 - po
+        info[stat] = {"home": round(lh, 2), "away": round(la, 2), "total": round(lh + la, 2), "phi": cm.phi}
+    return probs, info

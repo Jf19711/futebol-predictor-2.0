@@ -5,7 +5,7 @@ Aplicação web instalável (PWA) para telemóvel e computador que, todos os dia
 1. **Recolhe jogos reais**: API-Football (com chave) e/ou `fixtures.csv` do football-data.co.uk (grátis, sem chave).
 2. **Mantém uma base histórica** de resultados e odds de mercado (football-data.co.uk, 3 épocas, 11 ligas por omissão).
 3. **Estima probabilidades** com um modelo **Poisson + correção Dixon-Coles**, com decaimento temporal e *shrinkage* por liga.
-4. **Calcula odds justas e valor esperado (EV)** para 1X2, Mais/Menos 2.5 golos e Ambas Marcam.
+4. **Calcula odds justas e valor esperado (EV)** para 1X2, Mais/Menos 2.5 golos, Ambas Marcam, **cantos** (+/- 8.5, 9.5, 10.5) e **cartões** (+/- 3.5, 4.5, 5.5).
 5. **Sinaliza oportunidades** só quando o EV supera uma margem mínima, com stake por Kelly fracionado (¼, máx. 3%).
 6. **Aprende com o histórico**: resolve os seus próprios prognósticos e ajusta calibração, peso modelo/mercado e margem mínima.
 7. **Testa a rentabilidade histórica** (backtest *walk-forward*, fora-da-amostra) e inclui um **simulador de gestão de banca** (reaplicação + Monte Carlo).
@@ -45,6 +45,7 @@ Além disso, sempre que o servidor está acordado, faz uma análise se a última
 
 - **Poisson por liga**: `log λ_casa = μ + vantagem_casa + ataque_casa + defesa_fora` (e simétrico para fora), estimado por máxima verosimilhança ponderada (meia-vida de 240 dias) com *shrinkage* para a média.
 - **Dixon-Coles**: corrige a dependência nos resultados baixos (0-0, 1-0, 0-1, 1-1), com ρ estimado por liga.
+- **Cantos e cartões**: mesmo modelo de taxas por equipa (ataque/defesa, casa/fora) aplicado aos cantos e aos amarelos; o total usa Binomial Negativa quando a liga mostra sobredispersão. EV só quando o API-Football fornece odds para essas linhas; sem odds ficam como probabilidade/odd justa e servem para calibração. Margem inicial mais exigente (8%).
 - **Odds justas** = 1 / probabilidade. **EV** = probabilidade × odd − 1, usando a odd **média** de mercado (conservador; a odd máxima também é guardada).
 - **Aprendizagem** (`app/learning.py`):
   - calibração Platt por mercado (≥300 previsões resolvidas);
@@ -64,7 +65,6 @@ pytest -q
 Para testar sem internet: `python -m tests.fake_data /tmp/fake`, servir `/tmp/fake` com `python -m http.server 8765` e arrancar com `DATA_BASE_URL=http://127.0.0.1:8765`.
 
 ## Próximas etapas
-- Mercados de cantos e cartões (os dados já são guardados: `HC/AC/HY/AY/HR/AR`).
 - Motor avançado (xG, lesões, forma, mercado como *prior* bayesiano).
 - Registo das apostas efetivamente feitas pelo utilizador e odds obtidas.
 - Notificações push quando surgem oportunidades.

@@ -8,7 +8,8 @@ from sqlalchemy import delete, select
 from . import config, data
 from .db import Fixture, Match, Prediction, Run, SessionLocal, kv_get, kv_set, utcnow
 from .learning import DEFAULT_STATE, evaluate, learn, pick_stats, selection_won
-from .model import VERSION, fit_league, market_probs, score_matrix, top_scores
+from .model import (TOTAL_MARKETS, VERSION, fit_counts, fit_league, market_probs, score_matrix,
+                    top_scores, total_market_probs)
 from .teams import match_team
 
 log = logging.getLogger("predictor.pipeline")
@@ -47,7 +48,8 @@ def get_state(session) -> dict:
 def _matches_by_league(session, leagues):
     out = {}
     for lg in leagues:
-        out[lg] = [dict(date=m.date, home=m.home, away=m.away, fthg=m.fthg, ftag=m.ftag)
+        out[lg] = [dict(date=m.date, home=m.home, away=m.away, fthg=m.fthg, ftag=m.ftag,
+                        hc=m.hc, ac=m.ac, hy=m.hy, ay=m.ay)
                    for m in session.scalars(select(Match).where(Match.league == lg))]
     return out
 
@@ -66,28 +68,33 @@ def settle(session, logf=print) -> int:
     for p in pending:
         f = fixtures.get(p.fixture_key)
         hg = ag = None
-        if f and f.fthg is not None and f.ftag is not None:
+        stats = {}
+        k = (p.league, p.kickoff.date())
+        if k not in cache:
+            cache[k] = session.scalars(select(Match).where(
+                Match.league == p.league,
+                Match.date >= datetime.combine(p.kickoff.date() - timedelta(days=1), datetime.min.time()),
+                Match.date <= datetime.combine(p.kickoff.date() + timedelta(days=1), datetime.min.time()))).all()
+        for m in cache[k]:
+            if m.home == p.home and m.away == p.away:
+                hg, ag = m.fthg, m.ftag
+                if m.hc is not None and m.ac is not None:
+                    stats["corners"] = m.hc + m.ac
+                if m.hy is not None and m.ay is not None:
+                    stats["cards"] = m.hy + m.ay
+                if f and f.fthg is None:
+                    f.fthg, f.ftag, f.status = hg, ag, "FT"
+                break
+        if hg is None and f and f.fthg is not None and f.ftag is not None:
             hg, ag = f.fthg, f.ftag
-        else:
-            k = (p.league, p.kickoff.date())
-            if k not in cache:
-                cache[k] = session.scalars(select(Match).where(
-                    Match.league == p.league,
-                    Match.date >= datetime.combine(p.kickoff.date() - timedelta(days=1), datetime.min.time()),
-                    Match.date <= datetime.combine(p.kickoff.date() + timedelta(days=1), datetime.min.time()))).all()
-            for m in cache[k]:
-                if m.home == p.home and m.away == p.away:
-                    hg, ag = m.fthg, m.ftag
-                    if f:
-                        f.fthg, f.ftag, f.status = hg, ag, "FT"
-                    break
-        if hg is None:
-            # jogos adiados: desistir após 10 dias
+        res = selection_won(p.market, p.selection, hg, ag, stats) if hg is not None else None
+        if res is None:
+            # jogo adiado ou sem estatísticas: desistir após 10 dias
             if p.kickoff < utcnow() - timedelta(days=10):
                 p.result = -1
                 p.settled_at = utcnow()
             continue
-        p.result = selection_won(p.market, p.selection, hg, ag)
+        p.result = res
         p.settled_at = utcnow()
         n += 1
     session.commit()
@@ -119,10 +126,13 @@ def predict_fixtures(session, leagues, logf=print) -> int:
     state = get_state(session)
     matches = _matches_by_league(session, {f.league for f in upcoming})
     models = {}
+    count_models = {}
     n = 0
     for f in upcoming:
         if f.league not in models:
             models[f.league] = fit_league(matches.get(f.league, []), f.league, now)
+            count_models[f.league] = {st: fit_counts(matches.get(f.league, []), f.league, now, st)
+                                      for st in ("corners", "cards")}
             if models[f.league]:
                 logf(f"Modelo {f.league}: {models[f.league].n_matches} jogos, vantagem casa "
                      f"{models[f.league].home_adv:+.3f}, rho {models[f.league].rho}")
@@ -135,8 +145,10 @@ def predict_fixtures(session, leagues, logf=print) -> int:
         lh, la, known = lm.lambdas(home, away)
         m = score_matrix(lh, la, lm.rho)
         probs = market_probs(m)
+        tprobs, tinfo = total_market_probs(count_models[f.league], home, away)
+        probs.update(tprobs)
         f.model = {"lh": round(lh, 3), "la": round(la, 3), "known": known, "top_scores": top_scores(m),
-                   "version": VERSION}
+                   "version": VERSION, **tinfo}
         for ev in evaluate(probs, f.odds or {}, state):
             p = session.scalar(select(Prediction).where(
                 Prediction.fixture_key == f.key, Prediction.market == ev["market"],
@@ -227,7 +239,8 @@ def _backtest(session, leagues, logf, seasons: int = 2) -> dict:
         allm = session.scalars(select(Match).where(Match.league == lg).order_by(Match.date)).all()
         if not allm:
             continue
-        hist = [dict(date=m.date, home=m.home, away=m.away, fthg=m.fthg, ftag=m.ftag) for m in allm]
+        hist = [dict(date=m.date, home=m.home, away=m.away, fthg=m.fthg, ftag=m.ftag,
+                     hc=m.hc, ac=m.ac, hy=m.hy, ay=m.ay) for m in allm]
         test = [m for m in allm if m.season in test_seasons]
         if not test:
             continue
@@ -242,30 +255,38 @@ def _backtest(session, leagues, logf, seasons: int = 2) -> dict:
                 i += 1
             if batch:
                 lm = fit_league(hist, lg, week_start)
+                cms = {st: fit_counts(hist, lg, week_start, st) for st in ("corners", "cards")}
                 if lm:
                     for m in batch:
                         if m.home not in lm.attack or m.away not in lm.attack:
                             continue
                         lh, la, _ = lm.lambdas(m.home, m.away)
                         probs = market_probs(score_matrix(lh, la, lm.rho))
+                        probs.update(total_market_probs(cms, m.home, m.away)[0])
+                        stats = {}
+                        if m.hc is not None and m.ac is not None:
+                            stats["corners"] = m.hc + m.ac
+                        if m.hy is not None and m.ay is not None:
+                            stats["cards"] = m.hy + m.ay
                         odds = {k: v for k, v in {"H": m.odds_h, "D": m.odds_d, "A": m.odds_a,
                                                   "O25": m.odds_o25, "U25": m.odds_u25}.items() if v}
                         key = data.fixture_key(lg, m.date, m.home, m.away)
+                        count += 1
                         for ev in evaluate(probs, odds, DEFAULT_STATE):
-                            r = dict(fixture_key=key, league=lg, kickoff=m.date, home=m.home, away=m.away,
-                                     source="backtest", model_version=VERSION,
-                                     result=selection_won(ev["market"], ev["selection"], m.fthg, m.ftag),
-                                     settled_at=utcnow(), **ev)
-                            rows_out.append(r)
-                            count += 1
+                            res = selection_won(ev["market"], ev["selection"], m.fthg, m.ftag, stats)
+                            if res is None:
+                                continue
+                            rows_out.append(dict(fixture_key=key, league=lg, kickoff=m.date, home=m.home,
+                                                 away=m.away, source="backtest", model_version=VERSION,
+                                                 result=res, settled_at=utcnow(), **ev))
             week_start = week_end
-        logf(f"Backtest {lg}: {count // 7} jogos simulados")
+        logf(f"Backtest {lg}: {count} jogos simulados")
     if rows_out:
         session.bulk_insert_mappings(Prediction, rows_out)
         session.commit()
     picks = [r for r in rows_out if r["is_pick"]]
     report = {"seasons": test_seasons, "generated_at": utcnow().isoformat(), "n_predictions": len(rows_out),
-              "n_matches": len(rows_out) // 7, "picks": pick_stats(picks),
+              "n_matches": len({r["fixture_key"] for r in rows_out}), "picks": pick_stats(picks),
               "note": "Fora-da-amostra: modelo treinado apenas com jogos anteriores a cada semana; "
                       "odds médias de mercado (football-data.co.uk); 1 unidade por aposta."}
     # mesmas regras mas apenas mercado 1X2 favorito do modelo (referência de acerto)
