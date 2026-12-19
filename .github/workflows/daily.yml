@@ -1,0 +1,21 @@
+name: Análise diária
+# Acorda o servidor no Render (plano grátis adormece) e lança a análise do dia.
+on:
+  schedule:
+    - cron: "0 7 * * *"    # 07:00 UTC
+    - cron: "0 15 * * *"   # 15:00 UTC (atualiza odds antes dos jogos da noite)
+  workflow_dispatch: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acordar servidor
+        run: |
+          if [ -z "${{ secrets.APP_URL }}" ]; then echo "Defina o segredo APP_URL"; exit 0; fi
+          for i in 1 2 3 4 5 6; do
+            curl -fsS --max-time 60 "${{ secrets.APP_URL }}/api/health" && break || sleep 20
+          done
+      - name: Lançar análise
+        run: |
+          if [ -z "${{ secrets.APP_URL }}" ]; then exit 0; fi
+          curl -fsS -X POST --max-time 60 -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" "${{ secrets.APP_URL }}/api/run"

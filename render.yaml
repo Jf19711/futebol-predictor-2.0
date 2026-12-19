@@ -1,0 +1,24 @@
+# Blueprint do Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: football-predictor
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # cole aqui o URL PostgreSQL (ex: Neon). Sem isto usa SQLite temporário.
+      - key: API_FOOTBALL_KEY
+        sync: false          # chave do dashboard.api-football.com (opcional)
+      - key: LEAGUES
+        value: P1,E0,E1,SP1,I1,D1,F1,N1,B1,T1,SC0
+      - key: MIN_EDGE
+        value: "0.05"
