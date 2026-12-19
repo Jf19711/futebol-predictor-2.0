@@ -5,19 +5,25 @@ on:
     - cron: "0 7 * * *"    # 07:00 UTC
     - cron: "0 15 * * *"   # 15:00 UTC (atualiza odds antes dos jogos da noite)
   workflow_dispatch: {}
+env:
+  APP_URL: ${{ secrets.APP_URL || 'https://football-predictor-3dch.onrender.com' }}
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
       - name: Acordar servidor
         run: |
-          if [ -z "${{ secrets.APP_URL }}" ]; then echo "Defina o segredo APP_URL"; exit 0; fi
+          if [ -z "$APP_URL" ]; then echo "Defina o segredo APP_URL"; exit 0; fi
           for i in 1 2 3 4 5 6; do
-            curl -fsS --max-time 60 "${{ secrets.APP_URL }}/api/health" && break || sleep 20
+            curl -fsS --max-time 60 "$APP_URL/api/health" && break || sleep 20
           done
       - name: Lançar análise
         run: |
-          if [ -z "${{ secrets.APP_URL }}" ]; then exit 0; fi
+          if [ -z "$APP_URL" ]; then exit 0; fi
           # Sem ADMIN_TOKEN, o servidor faz a análise sozinho ao acordar (se a última tiver mais de 20 h).
           if [ -z "${{ secrets.ADMIN_TOKEN }}" ]; then echo "ADMIN_TOKEN não definido: análise automática ao acordar"; exit 0; fi
-          curl -fsS -X POST --max-time 60 -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" "${{ secrets.APP_URL }}/api/run"
+          curl -fsS -X POST --max-time 60 -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" "$APP_URL/api/run"
+      - name: Estado da app
+        run: |
+          sleep 30
+          curl -sS --max-time 60 "$APP_URL/api/status" | head -c 3000; echo
