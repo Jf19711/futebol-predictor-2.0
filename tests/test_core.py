@@ -117,3 +117,19 @@ def test_totals_corners_cards():
     assert selection_won("CRN95", "O", 1, 0, {"corners": 10}) == 1
     assert selection_won("CRD45", "U", 1, 0, {"cards": 5}) == 0
     assert selection_won("CRD45", "U", 1, 0, {}) is None
+
+
+def test_suggestion_always_proposes():
+    from app.main import suggestion
+    base = dict(league="P1", kickoff="x", home="A", away="B", p_market=0.5, p_final=0.5, fair_odds=2.0,
+                ev=-0.05, is_pick=False, stake=0, result=None)
+    preds = [dict(base, market="1X2", selection="H", p_model=0.55, odds=1.9),
+             dict(base, market="1X2", selection="A", p_model=0.25, odds=4.0),
+             dict(base, market="OU25", selection="O", p_model=0.60, odds=1.95)]
+    st = {"markets": {}}
+    s = suggestion(preds, st)
+    assert s["kind"] == "palpite" and s["market"] == "OU25" and s["ev_model"] > 0
+    s2 = suggestion([dict(p, is_pick=True, ev=0.08) if p["selection"] == "H" else p for p in preds], st)
+    assert s2["kind"] == "valor" and s2["selection"] == "H"
+    s3 = suggestion([dict(p, odds=None) for p in preds], st)
+    assert s3["kind"] == "probabilidade"

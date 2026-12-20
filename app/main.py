@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from . import config, pipeline
 from .bankroll import monte_carlo, replay
 from .db import Fixture, Prediction, Run, SessionLocal, init_db, kv_get, utcnow
-from .learning import pick_stats
+from .learning import calibrate, pick_stats
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("predictor")
@@ -71,6 +71,43 @@ def pred_dict(p: Prediction) -> dict:
             "is_pick": p.is_pick, "stake": p.stake, "result": p.result, "source": p.source}
 
 
+def suggestion(preds: list[dict], state: dict) -> dict | None:
+    """Proposta de aposta para um jogo.
+
+    - Se houver seleção com valor (is_pick), é essa ("valor").
+    - Senão, a seleção onde o modelo (calibrado) mais diverge a favor face à odd ("palpite"):
+      maior p_modelo × odd − 1, com probabilidade ≥ 30%.
+    - Sem odds: o resultado/linha mais provável ("probabilidade").
+    """
+    if not preds:
+        return None
+    picks = [p for p in preds if p["is_pick"]]
+    if picks:
+        best = max(picks, key=lambda p: p["ev"] or 0)
+        kind = "valor"
+    else:
+        cands = []
+        for p in preds:
+            if not p["odds"]:
+                continue
+            ms = state.get("markets", {}).get(p["market"], {})
+            pc = calibrate(p["p_model"], ms.get("calib"))
+            if pc >= 0.30:
+                cands.append((pc * p["odds"] - 1, p, pc))
+        if cands:
+            ev_model, best, pc = max(cands, key=lambda c: c[0])
+            return dict(best, kind="palpite", p_model_cal=round(pc, 4), ev_model=round(ev_model, 4))
+        main = [p for p in preds if p["market"] in ("1X2", "OU25")]
+        if not main:
+            return None
+        best = max(main, key=lambda p: p["p_final"])
+        kind = "probabilidade"
+    ms = state.get("markets", {}).get(best["market"], {})
+    pc = calibrate(best["p_model"], ms.get("calib"))
+    return dict(best, kind=kind, p_model_cal=round(pc, 4),
+                ev_model=round(pc * best["odds"] - 1, 4) if best["odds"] else None)
+
+
 # ------------------------------------------------------------------ API
 @app.get("/api/health")
 def health():
@@ -111,7 +148,8 @@ def fixtures(days: int = Query(3, ge=0, le=14), league: str | None = None, s=Dep
     by_key = {}
     for p in preds:
         by_key.setdefault(p.fixture_key, []).append(pred_dict(p))
-    return [{"key": f.key, "league": f.league, "league_name": config.ALL_LEAGUES.get(f.league, f.league),
+    state = pipeline.get_state(s)
+    return [{"suggestion": suggestion(by_key.get(f.key, []), state), "key": f.key, "league": f.league, "league_name": config.ALL_LEAGUES.get(f.league, f.league),
              "kickoff": f.kickoff.isoformat() + "Z", "home": f.home, "away": f.away, "status": f.status,
              "score": [f.fthg, f.ftag] if f.fthg is not None else None, "odds": f.odds, "model": f.model,
              "source": f.source, "predictions": by_key.get(f.key, [])} for f in fx]
@@ -122,6 +160,21 @@ def picks(s=Depends(db)):
     rows = s.scalars(select(Prediction).where(Prediction.source == "live", Prediction.is_pick.is_(True),
                                               Prediction.kickoff > utcnow()).order_by(Prediction.kickoff)).all()
     return [pred_dict(p) for p in rows]
+
+
+@app.get("/api/suggestions")
+def suggestions(limit: int = Query(15, le=100), s=Depends(db)):
+    """Melhor proposta de cada jogo por começar, ordenada pela vantagem estimada pelo modelo."""
+    rows = s.scalars(select(Prediction).where(Prediction.source == "live", Prediction.kickoff > utcnow())
+                     .order_by(Prediction.kickoff)).all()
+    by_key = {}
+    for p in rows:
+        by_key.setdefault(p.fixture_key, []).append(pred_dict(p))
+    state = pipeline.get_state(s)
+    out = [x for x in (suggestion(v, state) for v in by_key.values()) if x]
+    order = {"valor": 0, "palpite": 1, "probabilidade": 2}
+    out.sort(key=lambda x: (order[x["kind"]], -(x.get("ev_model") or -1)))
+    return out[:limit]
 
 
 def _settled_picks(s, source):

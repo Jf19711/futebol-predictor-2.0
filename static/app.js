@@ -90,11 +90,11 @@ async function loadStatus() {
 loaders.picks = async () => {
   const el = $("#tab-picks");
   el.innerHTML = '<div class="empty">A carregar…</div>';
-  const picks = await api("/api/picks").catch(() => null);
+  const [picks, sugg] = await Promise.all([api("/api/picks").catch(() => null), api("/api/suggestions?limit=20").catch(() => [])]);
   if (!picks) { el.innerHTML = '<div class="empty">Sem ligação ao servidor.</div>'; return; }
   let h = `<div class="card"><h3>Oportunidades com valor esperado positivo</h3>
     <div class="mut">Seleções em que a probabilidade estimada (modelo + mercado, calibrada com o histórico) é maior do que a implícita na odd média. EV = probabilidade × odd − 1. Stake sugerida = Kelly fracionado (% da banca).</div></div>`;
-  if (!picks.length) h += `<div class="card empty">Nenhuma oportunidade acima da margem mínima nos próximos dias.<br>Isto é normal: o mercado é eficiente e o sistema só sinaliza quando a vantagem estimada é clara.</div>`;
+  if (!picks.length) h += `<div class="card mut">Nenhuma aposta com valor comprovado nos próximos dias (o mercado é eficiente e o modelo ainda não o bate no backtest). Em baixo estão as <b>propostas do modelo</b> para cada jogo.</div>`;
   picks.forEach(p => {
     h += `<div class="card"><div class="match"><div><span class="badge">${esc(p.league_name)}</span><span class="mut">${fmtDate(p.kickoff)}</span></div><span class="badge go">EV ${sgn(p.ev)}</span></div>
       <div class="teams" style="margin:6px 0">${esc(p.home)} vs ${esc(p.away)}</div>
@@ -106,8 +106,27 @@ loaders.picks = async () => {
         <div class="kpi"><div class="v">${pct(p.stake, 2)}</div><div class="l">Stake sugerida</div></div>
       </div></div>`;
   });
+  const props = (sugg || []).filter(x => x.kind !== "valor");
+  if (props.length) {
+    h += `<div class="card"><h3>Propostas do modelo</h3><div class="mut">A melhor aposta de cada jogo segundo o modelo Poisson (onde a probabilidade do modelo mais supera a da odd). Ainda <b>sem valor comprovado</b>: use stakes pequenas ou só para acompanhar.</div></div>`;
+    props.forEach(p => { h += propCard(p); });
+  } else if (!picks.length) {
+    h += `<div class="card empty">A análise ainda está a correr ou não há jogos. Tente daqui a 1–2 minutos.</div>`;
+  }
   el.innerHTML = h;
 };
+
+function propLine(p) {
+  if (!p) return "";
+  const tag = p.kind === "valor" ? '<span class="badge go">Aposta com valor</span>' : p.kind === "palpite" ? '<span class="badge warn-b">Proposta do modelo</span>' : '<span class="badge">Mais provável</span>';
+  return `<div class="prop">${tag} <b>${selName(p)}</b>${p.odds ? ` @ ${num(p.odds)}` : ""} · prob. ${pct(p.p_model_cal ?? p.p_final)}${p.ev_model != null ? ` · EV modelo ${sgn(p.ev_model)}` : ""}</div>`;
+}
+
+function propCard(p) {
+  return `<div class="card"><div class="match"><div><span class="badge">${esc(p.league_name)}</span><span class="mut">${fmtDate(p.kickoff)}</span></div></div>
+    <div class="teams" style="margin:6px 0">${esc(p.home)} vs ${esc(p.away)}</div>${propLine(p)}
+    <div class="mut" style="font-size:13px;margin-top:4px">Odd justa (modelo): ${num(1 / Math.max(p.p_model_cal ?? p.p_final, 1e-6))} · Prob. do mercado: ${pct(p.p_market)}</div></div>`;
+}
 
 // ------------------------------------------------------------ jogos
 loaders.games = async () => {
@@ -136,6 +155,7 @@ function gameCard(g) {
   const trows = rowsFor(preds.filter(p => p.market.startsWith("CR")));
   return `<div class="card"><div class="match"><div><span class="badge">${esc(g.league_name)}</span><span class="mut">${fmtDate(g.kickoff)}</span></div>${has ? '<span class="badge go">valor</span>' : ""}${g.score ? `<b>${g.score[0]}-${g.score[1]}</b>` : ""}</div>
     <div class="teams" style="margin:6px 0">${esc(g.home)} vs ${esc(g.away)}</div>
+    ${propLine(g.suggestion)}
     ${m.lh ? `<div class="mut">Golos esperados: ${num(m.lh)} – ${num(m.la)} · Resultados mais prováveis: ${(m.top_scores || []).slice(0, 3).map(s => `${s.score} (${pct(s.p, 0)})`).join(", ")}${m.known === false ? ' · <span class="warn">equipa com pouco histórico</span>' : ""}${m.corners ? `<br>Cantos esperados: ${num(m.corners.home, 1)} – ${num(m.corners.away, 1)} (total ${num(m.corners.total, 1)})` : ""}${m.cards ? ` · Cartões esperados: ${num(m.cards.total, 1)}` : ""}</div>` : '<div class="mut">Sem modelo para esta liga.</div>'}
     ${rows ? `<details style="margin-top:8px"><summary>Probabilidades, odds justas e EV</summary><div class="scroll"><table><tr><th>Mercado</th><th>Modelo</th><th>Mercado</th><th>Final</th><th>Odd justa</th><th>Odd</th><th>EV</th></tr>${rows}</table></div></details>` : ""}
     ${trows ? `<details><summary>Cantos e cartões</summary><div class="scroll"><table><tr><th>Mercado</th><th>Modelo</th><th>Mercado</th><th>Final</th><th>Odd justa</th><th>Odd</th><th>EV</th></tr>${trows}</table></div></details>` : ""}

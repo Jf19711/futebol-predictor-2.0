@@ -204,6 +204,8 @@ def run_daily(kind="daily"):
         rl(f"Jogos guardados: {len(rows)} ({new} novos)")
         settle(session, logf=rl)
         if kv_get(session, "backtest") is None:
+            # propostas imediatas com parâmetros por omissão, antes do backtest (que demora)
+            predict_fixtures(session, leagues, logf=rl)
             rl("Primeira execução: a correr backtest para aprender com o histórico...")
             _backtest(session, leagues, rl)
         relearn(session, logf=rl)
