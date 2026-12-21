@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 
 from . import config, pipeline
 from .bankroll import monte_carlo, replay
-from .db import Fixture, Prediction, Run, SessionLocal, init_db, kv_get, utcnow
+from .db import Fixture, Prediction, Run, SessionLocal, StrategyBet, init_db, kv_get, utcnow
 from .learning import calibrate, pick_stats
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -175,6 +175,30 @@ def suggestions(limit: int = Query(15, le=100), s=Depends(db)):
     order = {"valor": 0, "palpite": 1, "probabilidade": 2}
     out.sort(key=lambda x: (order[x["kind"]], -(x.get("ev_model") or -1)))
     return out[:limit]
+
+
+def strat_dict(b: StrategyBet) -> dict:
+    team = b.home if b.team == "H" else b.away
+    return {"id": b.id, "fixture_key": b.fixture_key, "league": b.league,
+            "league_name": config.ALL_LEAGUES.get(b.league, b.league),
+            "kickoff": b.kickoff.isoformat() + "Z", "home": b.home, "away": b.away, "team": b.team,
+            "team_name": team, "line": b.line, "side": b.side, "lam": b.lam, "p": b.p,
+            "fair_odds": b.fair_odds, "underdog": b.underdog, "result": b.result, "goals": b.goals}
+
+
+@app.get("/api/apostas")
+def apostas(s=Depends(db)):
+    """Apostas da estratégia de golos esperados por equipa: próximas, histórico e teste histórico."""
+    upcoming = s.scalars(select(StrategyBet).where(StrategyBet.kickoff > utcnow() - timedelta(hours=2))
+                         .order_by(StrategyBet.kickoff)).all()
+    settled = s.scalars(select(StrategyBet).where(StrategyBet.result.in_([0, 1]))
+                        .order_by(StrategyBet.kickoff.desc())).all()
+    rows = [dict(won=b.result, p=b.p, side=b.side, line=b.line, underdog=b.underdog) for b in settled]
+    return {"upcoming": [strat_dict(b) for b in upcoming if b.result is None],
+            "recent": [strat_dict(b) for b in settled[:100]],
+            "live_stats": pipeline.strategy_summary(rows),
+            "backtest": kv_get(s, "strategy_backtest") or {},
+            "rules": {"margin": config.STRAT_MARGIN, "p_min": config.STRAT_P_MIN, "p_max": config.STRAT_P_MAX}}
 
 
 def _settled_picks(s, source):

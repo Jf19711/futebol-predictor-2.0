@@ -260,3 +260,38 @@ def total_market_probs(models: dict, home: str, away: str) -> tuple[dict, dict]:
         probs[(code, "U")] = 1 - po
         info[stat] = {"home": round(lh, 2), "away": round(la, 2), "total": round(lh + la, 2), "phi": cm.phi}
     return probs, info
+
+
+# ------------------------------------------------------------------ estratégia golos por equipa
+TEAM_LINES = (0.5, 1.5, 2.5)
+
+
+def team_goal_cdf(lam: float, k: int) -> float:
+    """P(golos da equipa <= k) com Poisson(λ)."""
+    from math import lgamma
+    return sum(exp(i * log(max(lam, 1e-9)) - lam - lgamma(i + 1)) for i in range(k + 1))
+
+
+def team_goal_bet(lam: float, margin: float = 0.2, p_min: float = 0.55, p_max: float = 0.88) -> dict | None:
+    """Escolhe a linha de golos da equipa (0.5/1.5/2.5) mais próxima dos golos esperados
+    que fique a pelo menos `margin` de distância: acima -> Mais, abaixo -> Menos.
+
+    Ex.: λ=0.84 -> Mais 0.5 ; λ=1.29 -> Menos 1.5 ; λ=2.1 -> Menos 2.5.
+    Em empate de distância escolhe a de maior probabilidade. Descarta probabilidades
+    abaixo de p_min (pouco fiável) ou acima de p_max (odd demasiado baixa).
+    """
+    cands = []
+    for line in TEAM_LINES:
+        dist = lam - line
+        if abs(dist) < margin:
+            continue
+        side = "O" if dist > 0 else "U"
+        p_under = team_goal_cdf(lam, int(line))
+        p = 1 - p_under if side == "O" else p_under
+        cands.append((abs(dist), -p, line, side, p))
+    cands = [c for c in cands if p_min <= c[4] <= p_max]
+    if not cands:
+        return None
+    _, _, line, side, p = min(cands)
+    return {"line": line, "side": side, "p": round(p, 4), "fair_odds": round(1 / p, 3),
+            "margin": round(abs(lam - line), 3)}

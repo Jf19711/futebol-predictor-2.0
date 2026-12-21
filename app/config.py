@@ -52,3 +52,8 @@ API_FOOTBALL_LEAGUE_IDS = {
     "SC0": 179, "G1": 197,
 }
 DAYS_AHEAD = int(os.getenv("DAYS_AHEAD", "3"))
+
+# --- Estratégia "golos esperados por equipa" (separador Apostas) ---
+STRAT_MARGIN = float(os.getenv("STRAT_MARGIN", "0.2"))   # distância mínima entre golos esperados e a linha
+STRAT_P_MIN = float(os.getenv("STRAT_P_MIN", "0.55"))
+STRAT_P_MAX = float(os.getenv("STRAT_P_MAX", "0.88"))

@@ -133,3 +133,17 @@ def test_suggestion_always_proposes():
     assert s2["kind"] == "valor" and s2["selection"] == "H"
     s3 = suggestion([dict(p, odds=None) for p in preds], st)
     assert s3["kind"] == "probabilidade"
+
+
+def test_team_goal_strategy_examples():
+    from app.model import team_goal_bet
+    from app.pipeline import strategy_bets_for, strategy_won
+    b = team_goal_bet(0.84)
+    assert (b["line"], b["side"]) == (0.5, "O")  # ex.: Famalicão 0.84 -> marca +0.5
+    b = team_goal_bet(1.29)
+    assert (b["line"], b["side"]) == (1.5, "U")  # ex.: Bétis 1.29 -> menos de 1.5
+    assert team_goal_bet(0.55) is None            # demasiado perto da linha
+    bets = strategy_bets_for(2.0, 0.84)
+    away = next(x for x in bets if x["team"] == "A")
+    assert away["underdog"] and away["side"] == "O"
+    assert strategy_won("O", 0.5, 1) == 1 and strategy_won("U", 1.5, 2) == 0

@@ -6,9 +6,9 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import delete, select
 
 from . import config, data
-from .db import Fixture, Match, Prediction, Run, SessionLocal, kv_get, kv_set, utcnow
+from .db import Fixture, Match, Prediction, Run, SessionLocal, StrategyBet, kv_get, kv_set, utcnow
 from .learning import DEFAULT_STATE, evaluate, learn, pick_stats, selection_won
-from .model import (TOTAL_MARKETS, VERSION, fit_counts, fit_league, market_probs, score_matrix,
+from .model import (TOTAL_MARKETS, VERSION, team_goal_bet, fit_counts, fit_league, market_probs, score_matrix,
                     top_scores, total_market_probs)
 from .teams import match_team
 
@@ -52,6 +52,50 @@ def _matches_by_league(session, leagues):
                         hc=m.hc, ac=m.ac, hy=m.hy, ay=m.ay)
                    for m in session.scalars(select(Match).where(Match.league == lg))]
     return out
+
+
+# ------------------------------------------------------------------ estratégia golos por equipa
+def strategy_bets_for(lh: float, la: float) -> list[dict]:
+    out = []
+    for team, lam, other in (("H", lh, la), ("A", la, lh)):
+        b = team_goal_bet(lam, config.STRAT_MARGIN, config.STRAT_P_MIN, config.STRAT_P_MAX)
+        if b:
+            out.append(dict(b, team=team, lam=round(lam, 3), underdog=lam < other))
+    return out
+
+
+def strategy_won(side: str, line: float, goals: int) -> int:
+    return int((goals > line) == (side == "O"))
+
+
+def settle_strategy(session, logf=print) -> int:
+    pending = session.scalars(select(StrategyBet).where(
+        StrategyBet.result.is_(None), StrategyBet.kickoff < utcnow() - timedelta(hours=2))).all()
+    n = 0
+    for b in pending:
+        f = session.scalar(select(Fixture).where(Fixture.key == b.fixture_key))
+        hg = ag = None
+        if f and f.fthg is not None:
+            hg, ag = f.fthg, f.ftag
+        else:
+            m = session.scalar(select(Match).where(
+                Match.league == b.league, Match.home == b.home, Match.away == b.away,
+                Match.date >= datetime.combine(b.kickoff.date() - timedelta(days=1), datetime.min.time()),
+                Match.date <= datetime.combine(b.kickoff.date() + timedelta(days=1), datetime.min.time())))
+            if m:
+                hg, ag = m.fthg, m.ftag
+        if hg is None:
+            if b.kickoff < utcnow() - timedelta(days=10):
+                b.result, b.settled_at = -1, utcnow()
+            continue
+        b.goals = hg if b.team == "H" else ag
+        b.result = strategy_won(b.side, b.line, b.goals)
+        b.settled_at = utcnow()
+        n += 1
+    session.commit()
+    if n:
+        logf(f"Apostas da estratégia resolvidas: {n}")
+    return n
 
 
 # ------------------------------------------------------------------ resolver
@@ -149,6 +193,17 @@ def predict_fixtures(session, leagues, logf=print) -> int:
         probs.update(tprobs)
         f.model = {"lh": round(lh, 3), "la": round(la, 3), "known": known, "top_scores": top_scores(m),
                    "version": VERSION, **tinfo}
+        existing = {b.team: b for b in session.scalars(select(StrategyBet).where(StrategyBet.fixture_key == f.key))}
+        new_bets = strategy_bets_for(lh, la) if known else []
+        for b in new_bets:
+            row = existing.pop(b["team"], None) or StrategyBet(fixture_key=f.key, team=b["team"])
+            row.league, row.kickoff, row.home, row.away = f.league, f.kickoff, f.home, f.away
+            row.line, row.side, row.lam, row.p, row.fair_odds, row.underdog = (
+                b["line"], b["side"], b["lam"], b["p"], b["fair_odds"], b["underdog"])
+            session.add(row)
+        for old_row in existing.values():  # já não cumpre a regra (golos esperados mudaram)
+            if old_row.result is None:
+                session.delete(old_row)
         for ev in evaluate(probs, f.odds or {}, state):
             p = session.scalar(select(Prediction).where(
                 Prediction.fixture_key == f.key, Prediction.market == ev["market"],
@@ -203,7 +258,8 @@ def run_daily(kind="daily"):
         new = data.upsert_fixtures(session, rows)
         rl(f"Jogos guardados: {len(rows)} ({new} novos)")
         settle(session, logf=rl)
-        if kv_get(session, "backtest") is None:
+        settle_strategy(session, logf=rl)
+        if kv_get(session, "backtest") is None or kv_get(session, "strategy_backtest") is None:
             # propostas imediatas com parâmetros por omissão, antes do backtest (que demora)
             predict_fixtures(session, leagues, logf=rl)
             rl("Primeira execução: a correr backtest para aprender com o histórico...")
@@ -237,6 +293,7 @@ def _backtest(session, leagues, logf, seasons: int = 2) -> dict:
     today = datetime.now(timezone.utc).date()
     test_seasons = data.previous_seasons(today, seasons)
     rows_out = []
+    strat_rows = []
     for lg in leagues:
         allm = session.scalars(select(Match).where(Match.league == lg).order_by(Match.date)).all()
         if not allm:
@@ -263,6 +320,10 @@ def _backtest(session, leagues, logf, seasons: int = 2) -> dict:
                         if m.home not in lm.attack or m.away not in lm.attack:
                             continue
                         lh, la, _ = lm.lambdas(m.home, m.away)
+                        for b in strategy_bets_for(lh, la):
+                            goals = m.fthg if b["team"] == "H" else m.ftag
+                            strat_rows.append(dict(b, league=lg, kickoff=m.date,
+                                                   won=strategy_won(b["side"], b["line"], goals)))
                         probs = market_probs(score_matrix(lh, la, lm.rho))
                         probs.update(total_market_probs(cms, m.home, m.away)[0])
                         stats = {}
@@ -292,6 +353,7 @@ def _backtest(session, leagues, logf, seasons: int = 2) -> dict:
               "note": "Fora-da-amostra: modelo treinado apenas com jogos anteriores a cada semana; "
                       "odds médias de mercado (football-data.co.uk); 1 unidade por aposta."}
     # mesmas regras mas apenas mercado 1X2 favorito do modelo (referência de acerto)
+    kv_set(session, "strategy_backtest", strategy_summary(strat_rows, test_seasons))
     kv_set(session, "backtest", report)
     session.commit()
     a = report["picks"]["all"]
@@ -324,3 +386,24 @@ def run_backtest():
     finally:
         session.close()
         _lock.release()
+
+
+def strategy_summary(rows: list[dict], seasons=None) -> dict:
+    """Taxa de acerto por tipo de aposta e a odd mínima para não perder dinheiro (1 / acerto)."""
+    def agg(rs):
+        n = len(rs)
+        if not n:
+            return {"n": 0}
+        hit = sum(r["won"] for r in rs) / n
+        avg_p = sum(r["p"] for r in rs) / n
+        return {"n": n, "hit_rate": round(hit, 4), "avg_prob": round(avg_p, 4),
+                "break_even_odds": round(1 / hit, 3) if hit else None}
+    by_type = {}
+    for r in rows:
+        k = f"{r['side']}{r['line']}"
+        by_type.setdefault(k, []).append(r)
+    return {"seasons": seasons, "all": agg(rows),
+            "underdog": agg([r for r in rows if r["underdog"]]),
+            "favourite": agg([r for r in rows if not r["underdog"]]),
+            "by_type": {k: agg(v) for k, v in sorted(by_type.items())},
+            "generated_at": utcnow().isoformat()}

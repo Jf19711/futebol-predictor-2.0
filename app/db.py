@@ -90,6 +90,29 @@ class Prediction(Base):
     __table_args__ = (UniqueConstraint("fixture_key", "market", "selection", "source", name="uq_pred"),)
 
 
+class StrategyBet(Base):
+    """Aposta da estratégia "golos esperados por equipa" (separador Apostas)."""
+    __tablename__ = "strategy_bets"
+    id = Column(Integer, primary_key=True)
+    fixture_key = Column(String(160), index=True)
+    league = Column(String(8), index=True)
+    kickoff = Column(DateTime, index=True)
+    home = Column(String(64))
+    away = Column(String(64))
+    team = Column(String(1))        # H (casa) | A (fora)
+    line = Column(Float)            # 0.5 | 1.5 | 2.5
+    side = Column(String(1))        # O (mais) | U (menos)
+    lam = Column(Float)             # golos esperados da equipa
+    p = Column(Float)
+    fair_odds = Column(Float)
+    underdog = Column(Boolean, default=False)
+    result = Column(Integer, nullable=True)  # 1 ganhou, 0 perdeu, -1 anulada
+    goals = Column(Integer, nullable=True)
+    settled_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=utcnow)
+    __table_args__ = (UniqueConstraint("fixture_key", "team", name="uq_strat"),)
+
+
 class Run(Base):
     __tablename__ = "runs"
     id = Column(Integer, primary_key=True)

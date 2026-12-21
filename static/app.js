@@ -162,6 +162,49 @@ function gameCard(g) {
   </div>`;
 }
 
+// ------------------------------------------------------------ apostas (golos esperados por equipa)
+const betName = b => `${b.team_name} ${b.side === "O" ? "marca mais de" : "marca menos de"} ${b.line} golo${b.line > 1 ? "s" : ""}`;
+const typeName = k => `${k[0] === "O" ? "Mais" : "Menos"} ${k.slice(1)}`;
+
+function strategyTable(st) {
+  if (!st || !st.all || !st.all.n) return '<div class="mut">Ainda sem dados.</div>';
+  const row = (name, v) => v && v.n ? `<tr><td>${name}</td><td>${v.n}</td><td>${pct(v.hit_rate)}</td><td>${pct(v.avg_prob)}</td><td><b>${num(v.break_even_odds)}</b></td></tr>` : "";
+  return `<div class="scroll"><table><tr><th>Tipo</th><th>Apostas</th><th>Acerto</th><th>Prob. média</th><th>Odd mínima</th></tr>
+    ${row("Todas", st.all)}${row("Menos favoritas", st.underdog)}${row("Favoritas", st.favourite)}
+    ${Object.entries(st.by_type || {}).map(([k, v]) => row(typeName(k), v)).join("")}</table></div>
+    <div class="mut" style="font-size:13px;margin-top:6px">Odd mínima = 1 / taxa de acerto. Só há lucro a longo prazo se a casa de apostas pagar mais do que este valor.</div>`;
+}
+
+loaders.bets = async () => {
+  const el = $("#tab-bets");
+  el.innerHTML = '<div class="empty">A carregar…</div>';
+  const d = await api("/api/apostas").catch(() => null);
+  if (!d) { el.innerHTML = '<div class="empty">Sem ligação ao servidor.</div>'; return; }
+  const onlyUnder = localStorage.getItem("betsUnderdog") === "1";
+  const list = d.upcoming.filter(b => !onlyUnder || b.underdog);
+  let h = `<div class="card"><h3>Apostas pelos golos esperados</h3><div class="mut">
+    Para cada equipa, compara os golos esperados (da análise em Jogos) com as linhas 0.5, 1.5 e 2.5.
+    Escolhe a linha mais próxima que fique a pelo menos ${d.rules.margin} golos de distância: se os golos esperados estão acima, aposta em <b>Mais</b>; se estão abaixo, em <b>Menos</b>.
+    Ex.: 0.84 → marca mais de 0.5; 1.29 → marca menos de 1.5. Só entram probabilidades entre ${pct(d.rules.p_min, 0)} e ${pct(d.rules.p_max, 0)}.</div>
+    <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="only-under" style="width:auto" ${onlyUnder ? "checked" : ""}> Só equipas menos favoritas</label></div>`;
+  if (!list.length) h += '<div class="card empty">Sem apostas para os próximos jogos (ou a análise ainda está a correr).</div>';
+  list.forEach(b => {
+    h += `<div class="card"><div class="match"><div><span class="badge">${esc(b.league_name)}</span><span class="mut">${fmtDate(b.kickoff)}</span></div>${b.underdog ? '<span class="badge warn-b">menos favorita</span>' : '<span class="badge">favorita</span>'}</div>
+      <div class="teams" style="margin:6px 0">${esc(b.home)} vs ${esc(b.away)}</div>
+      <div class="prop"><b>${esc(betName(b))}</b></div>
+      <div class="grid" style="margin-top:8px">
+        <div class="kpi"><div class="v">${num(b.lam)}</div><div class="l">Golos esperados</div></div>
+        <div class="kpi"><div class="v">${pct(b.p)}</div><div class="l">Probabilidade</div></div>
+        <div class="kpi"><div class="v">${num(b.fair_odds)}</div><div class="l">Odd justa (aceitar acima)</div></div>
+      </div></div>`;
+  });
+  h += `<div class="card"><h3>Teste histórico da estratégia ${d.backtest.seasons ? "(" + d.backtest.seasons.map(x => "20" + x.slice(0, 2) + "/" + x.slice(2)).join(", ") + ")" : ""}</h3>${strategyTable(d.backtest)}</div>
+    <div class="card"><h3>Resultados reais</h3>${strategyTable(d.live_stats)}
+    ${d.recent.length ? `<div class="scroll" style="margin-top:8px"><table><tr><th>Jogo</th><th>Aposta</th><th>Golos</th><th>Res.</th></tr>${d.recent.slice(0, 40).map(b => `<tr><td>${new Date(b.kickoff).toLocaleDateString("pt-PT")} ${esc(b.home)} – ${esc(b.away)}</td><td>${esc(betName(b))}</td><td>${b.goals ?? "—"}</td><td>${b.result === 1 ? '<span class="pos">✔</span>' : '<span class="neg">✘</span>'}</td></tr>`).join("")}</table></div>` : ""}</div>`;
+  el.innerHTML = h;
+  $("#only-under").onchange = e => { localStorage.setItem("betsUnderdog", e.target.checked ? "1" : "0"); loaders.bets(); };
+};
+
 // ------------------------------------------------------------ histórico
 loaders.history = async () => {
   const el = $("#tab-history");
