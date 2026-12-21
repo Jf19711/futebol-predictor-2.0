@@ -6,7 +6,7 @@ on:
     - cron: "0 15 * * *"   # 15:00 UTC (atualiza odds antes dos jogos da noite)
   workflow_dispatch: {}
 env:
-  APP_URL: ${{ secrets.APP_URL || 'https://football-predictor-3dch.onrender.com' }}
+  APP_URL: ${{ secrets.APP_URL || 'https://football-predictor-fsup.onrender.com' }}
 jobs:
   run:
     runs-on: ubuntu-latest
