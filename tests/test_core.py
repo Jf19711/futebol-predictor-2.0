@@ -138,12 +138,12 @@ def test_suggestion_always_proposes():
 def test_team_goal_strategy_examples():
     from app.model import team_goal_bet
     from app.pipeline import strategy_bets_for, strategy_won
-    b = team_goal_bet(0.84)
-    assert (b["line"], b["side"]) == (0.5, "O")  # ex.: Famalicão 0.84 -> marca +0.5
-    b = team_goal_bet(1.29)
-    assert (b["line"], b["side"]) == (1.5, "U")  # ex.: Bétis 1.29 -> menos de 1.5
+    # boletim do Jorge de 21/12: Kocaelispor 0.71, Rio Ave 0.78, Bétis 1.29, Aston Villa 1.61, Famalicão 0.84
+    expected = {0.71: (0.5, "O"), 0.781: (0.5, "O"), 1.286: (1.5, "U"), 1.608: (1.5, "O"), 0.84: (0.5, "O")}
+    for lam, want in expected.items():
+        b = team_goal_bet(lam)
+        assert (b["line"], b["side"]) == want, (lam, b)
     assert team_goal_bet(0.55) is None            # demasiado perto da linha
     bets = strategy_bets_for(2.0, 0.84)
-    away = next(x for x in bets if x["team"] == "A")
-    assert away["underdog"] and away["side"] == "O"
+    assert len(bets) == 1 and bets[0]["team"] == "A" and bets[0]["underdog"] and bets[0]["side"] == "O"
     assert strategy_won("O", 0.5, 1) == 1 and strategy_won("U", 1.5, 2) == 0

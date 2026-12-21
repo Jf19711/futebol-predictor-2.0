@@ -58,6 +58,8 @@ def _matches_by_league(session, leagues):
 def strategy_bets_for(lh: float, la: float) -> list[dict]:
     out = []
     for team, lam, other in (("H", lh, la), ("A", la, lh)):
+        if config.STRAT_UNDERDOG_ONLY and lam >= other:
+            continue
         b = team_goal_bet(lam, config.STRAT_MARGIN, config.STRAT_P_MIN, config.STRAT_P_MAX)
         if b:
             out.append(dict(b, team=team, lam=round(lam, 3), underdog=lam < other))

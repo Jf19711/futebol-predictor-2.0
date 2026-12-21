@@ -180,13 +180,12 @@ loaders.bets = async () => {
   el.innerHTML = '<div class="empty">A carregar…</div>';
   const d = await api("/api/apostas").catch(() => null);
   if (!d) { el.innerHTML = '<div class="empty">Sem ligação ao servidor.</div>'; return; }
-  const onlyUnder = localStorage.getItem("betsUnderdog") === "1";
-  const list = d.upcoming.filter(b => !onlyUnder || b.underdog);
+  const list = d.upcoming;
   let h = `<div class="card"><h3>Apostas pelos golos esperados</h3><div class="mut">
-    Para cada equipa, compara os golos esperados (da análise em Jogos) com as linhas 0.5, 1.5 e 2.5.
-    Escolhe a linha mais próxima que fique a pelo menos ${d.rules.margin} golos de distância: se os golos esperados estão acima, aposta em <b>Mais</b>; se estão abaixo, em <b>Menos</b>.
-    Ex.: 0.84 → marca mais de 0.5; 1.29 → marca menos de 1.5. Só entram probabilidades entre ${pct(d.rules.p_min, 0)} e ${pct(d.rules.p_max, 0)}.</div>
-    <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="only-under" style="width:auto" ${onlyUnder ? "checked" : ""}> Só equipas menos favoritas</label></div>`;
+    Para a equipa <b>menos favorita</b> de cada jogo, compara os golos esperados (da análise em Jogos) com a linha mais próxima (0.5, 1.5 ou 2.5).
+    Se os golos esperados estão acima da linha, aposta em <b>Mais</b>; se estão abaixo, em <b>Menos</b>. Só entra se a distância for pelo menos ${d.rules.margin}.
+    Ex.: 0.71 → marca mais de 0.5; 1.29 → marca menos de 1.5; 1.61 → marca mais de 1.5. Apostas simples. Só entram probabilidades entre ${pct(d.rules.p_min, 0)} e ${pct(d.rules.p_max, 0)}.</div>
+</div>`;
   if (!list.length) h += '<div class="card empty">Sem apostas para os próximos jogos (ou a análise ainda está a correr).</div>';
   list.forEach(b => {
     h += `<div class="card"><div class="match"><div><span class="badge">${esc(b.league_name)}</span><span class="mut">${fmtDate(b.kickoff)}</span></div>${b.underdog ? '<span class="badge warn-b">menos favorita</span>' : '<span class="badge">favorita</span>'}</div>
@@ -202,7 +201,6 @@ loaders.bets = async () => {
     <div class="card"><h3>Resultados reais</h3>${strategyTable(d.live_stats)}
     ${d.recent.length ? `<div class="scroll" style="margin-top:8px"><table><tr><th>Jogo</th><th>Aposta</th><th>Golos</th><th>Res.</th></tr>${d.recent.slice(0, 40).map(b => `<tr><td>${new Date(b.kickoff).toLocaleDateString("pt-PT")} ${esc(b.home)} – ${esc(b.away)}</td><td>${esc(betName(b))}</td><td>${b.goals ?? "—"}</td><td>${b.result === 1 ? '<span class="pos">✔</span>' : '<span class="neg">✘</span>'}</td></tr>`).join("")}</table></div>` : ""}</div>`;
   el.innerHTML = h;
-  $("#only-under").onchange = e => { localStorage.setItem("betsUnderdog", e.target.checked ? "1" : "0"); loaders.bets(); };
 };
 
 // ------------------------------------------------------------ histórico
