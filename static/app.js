@@ -132,7 +132,7 @@ function propCard(p) {
 loaders.games = async () => {
   const el = $("#tab-games");
   el.innerHTML = '<div class="empty">A carregar…</div>';
-  const fx = await api("/api/fixtures?days=4").catch(() => null);
+  const fx = await api("/api/fixtures?days=7").catch(() => null);
   if (!fx) { el.innerHTML = '<div class="empty">Sem ligação ao servidor.</div>'; return; }
   if (!fx.length) { el.innerHTML = '<div class="card empty">Ainda sem jogos. Corre a primeira análise em Definições.</div>'; return; }
   const leagues = [...new Set(fx.map(f => f.league_name))];

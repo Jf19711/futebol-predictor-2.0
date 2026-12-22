@@ -51,7 +51,8 @@ API_FOOTBALL_LEAGUE_IDS = {
     "D1": 78, "D2": 79, "F1": 61, "F2": 62, "N1": 88, "B1": 144, "T1": 203,
     "SC0": 179, "G1": 197,
 }
-DAYS_AHEAD = int(os.getenv("DAYS_AHEAD", "3"))
+DAYS_AHEAD = int(os.getenv("DAYS_AHEAD", "7"))
+DAYS_BACK = int(os.getenv("DAYS_BACK", "14"))  # resultados recentes (reconstruir histórico)
 
 # --- Estratégia "golos esperados por equipa" (separador Apostas) ---
 STRAT_MARGIN = float(os.getenv("STRAT_MARGIN", "0.1"))   # distância mínima entre golos esperados e a linha
@@ -59,3 +60,11 @@ STRAT_P_MIN = float(os.getenv("STRAT_P_MIN", "0.45"))
 STRAT_P_MAX = float(os.getenv("STRAT_P_MAX", "0.95"))
 # Só a equipa menos favorita de cada jogo (a que tem menos golos esperados)
 STRAT_UNDERDOG_ONLY = os.getenv("STRAT_UNDERDOG_ONLY", "1") == "1"
+
+# --- ESPN (gratuito, sem chave): jogos futuros e resultados recentes ---
+ESPN_BASE = os.getenv("ESPN_BASE", "https://site.api.espn.com/apis/site/v2/sports/soccer")
+ESPN_LEAGUES = {
+    "P1": "por.1", "E0": "eng.1", "E1": "eng.2", "SP1": "esp.1", "SP2": "esp.2", "I1": "ita.1", "I2": "ita.2",
+    "D1": "ger.1", "D2": "ger.2", "F1": "fra.1", "F2": "fra.2", "N1": "ned.1", "B1": "bel.1", "T1": "tur.1",
+    "SC0": "sco.1", "G1": "gre.1",
+}

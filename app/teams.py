@@ -38,6 +38,13 @@ ALIASES = {
     "celtic": "Celtic", "rangers": "Rangers", "hearts": "Hearts", "hibernian": "Hibernian",
     "olympiakos piraeus": "Olympiakos", "olympiacos": "Olympiakos", "paok": "PAOK",
     "aek athens": "AEK", "panathinaikos": "Panathinaikos",
+    # nomes usados pela ESPN
+    "deportivo": "La Coruna", "deportivo la coruna": "La Coruna", "fc cologne": "FC Koln", "cologne": "FC Koln",
+    "oh leuven": "Oud-Heverlee Leuven", "racing genk": "Genk", "krc genk": "Genk", "kvc westerlo": "Westerlo",
+    "istanbul basaksehir": "Buyuksehyr", "basaksehir": "Buyuksehyr", "caykur rizespor": "Rizespor",
+    "erzurum bb": "Erzurumspor", "amed sfk": "Amedspor", "corum fk": "Corum", "goztepe": "Goztep",
+    "heart of midlothian": "Hearts", "brighton hove albion": "Brighton", "afc bournemouth": "Bournemouth",
+    "real oviedo": "Oviedo", "racing santander": "Santander", "fc porto": "Porto", "sl benfica": "Benfica",
 }
 
 _STOP = {"fc", "cf", "sc", "ac", "afc", "sl", "sad", "club", "cd", "ud", "sd", "rc", "ss", "us",

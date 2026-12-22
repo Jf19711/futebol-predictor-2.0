@@ -344,3 +344,102 @@ def upsert_fixtures(session, rows: list[dict]) -> int:
                 setattr(f, k, v)
     session.commit()
     return n
+
+
+# ---------------------------------------------------------------- ESPN (grátis, sem chave)
+def _american_to_decimal(v) -> float | None:
+    try:
+        x = float(str(v).replace("+", ""))
+    except (TypeError, ValueError):
+        return None
+    if x == 0:
+        return None
+    return round(1 + x / 100, 3) if x > 0 else round(1 + 100 / abs(x), 3)
+
+
+def _espn_odds(comp: dict) -> dict:
+    out = {}
+    for o in comp.get("odds") or []:
+        if not isinstance(o, dict):
+            continue
+        ml = o.get("moneyline") or {}
+        for side, key in (("home", "H"), ("draw", "D"), ("away", "A")):
+            v = ((ml.get(side) or {}).get("close") or {}).get("odds")
+            d = _american_to_decimal(v)
+            if d:
+                out[key] = d
+        tot = o.get("total") or {}
+        if o.get("overUnder") == 2.5:
+            for side, key in (("over", "O25"), ("under", "U25")):
+                v = ((tot.get(side) or {}).get("close") or {}).get("odds")
+                d = _american_to_decimal(v)
+                if d:
+                    out[key] = d
+        if out:
+            break
+    return out
+
+
+def parse_espn_events(data: dict, league: str, teams: list[str]) -> list[dict]:
+    out = []
+    for e in data.get("events", []) or []:
+        try:
+            comp = e["competitions"][0]
+            t = {c["homeAway"]: c for c in comp["competitors"]}
+            hs, as_ = t["home"]["team"]["displayName"], t["away"]["team"]["displayName"]
+            ko = datetime.fromisoformat(e["date"].replace("Z", "+00:00")).astimezone(timezone.utc).replace(tzinfo=None)
+        except (KeyError, IndexError, ValueError):
+            continue
+        st = (comp.get("status") or e.get("status") or {}).get("type", {})
+        name = st.get("name", "")
+        if "POSTPONED" in name or "CANCELED" in name:
+            continue
+        done = bool(st.get("completed"))
+        home = match_team(hs, teams) or hs
+        away = match_team(as_, teams) or as_
+
+        def sc(x):
+            try:
+                return int(x.get("score"))
+            except (TypeError, ValueError):
+                return None
+        out.append(dict(league=league, kickoff=ko, home=home, away=away, home_src=hs, away_src=as_,
+                        source="espn", api_id=None, status="FT" if done else "NS",
+                        fthg=sc(t["home"]) if done else None, ftag=sc(t["away"]) if done else None,
+                        odds=_espn_odds(comp)))
+    return out
+
+
+def fixtures_from_espn(session, leagues, today: date, days_ahead: int, days_back: int, logf=print) -> list[dict]:
+    from concurrent.futures import ThreadPoolExecutor
+    teams_cache = {lg: league_teams(session, lg) for lg in leagues}
+    jobs = [(lg, today + timedelta(days=o)) for lg in leagues if lg in config.ESPN_LEAGUES
+            for o in range(-days_back, days_ahead + 1)]
+
+    def get(job):
+        lg, d = job
+        url = f"{config.ESPN_BASE}/{config.ESPN_LEAGUES[lg]}/scoreboard"
+        try:
+            r = httpx.get(url, params={"dates": d.strftime("%Y%m%d")}, headers=HEADERS, timeout=20)
+            if r.status_code == 200:
+                return lg, r.json()
+        except (httpx.HTTPError, ValueError):
+            pass
+        return lg, None
+
+    out, fails = [], 0
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for lg, data in ex.map(get, jobs):
+            if data is None:
+                fails += 1
+                continue
+            out.extend(parse_espn_events(data, lg, teams_cache[lg]))
+    seen, uniq = set(), []
+    for r in out:
+        k = fixture_key(r["league"], r["kickoff"], r["home"], r["away"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(r)
+    upcoming = sum(1 for r in uniq if r["status"] == "NS")
+    logf(f"ESPN: {len(uniq)} jogos ({upcoming} por jogar, {len(uniq) - upcoming} terminados); {fails} pedidos falhados")
+    return uniq

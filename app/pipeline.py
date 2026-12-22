@@ -70,6 +70,39 @@ def strategy_won(side: str, line: float, goals: int) -> int:
     return int((goals > line) == (side == "O"))
 
 
+def reconstruct_strategy(session, leagues, logf=print) -> int:
+    """Recria as apostas da estratégia dos jogos recentes já terminados que não estejam na base
+    (ex.: depois de o servidor reiniciar e perder a base temporária). Usa só jogos anteriores
+    a cada data para treinar o modelo, por isso as apostas são as mesmas que a app teria dado."""
+    since = utcnow() - timedelta(days=config.DAYS_BACK)
+    past = session.scalars(select(Fixture).where(Fixture.kickoff >= since, Fixture.kickoff < utcnow(),
+                                                 Fixture.league.in_(leagues))).all()
+    have = {k for (k,) in session.execute(select(StrategyBet.fixture_key).where(StrategyBet.kickoff >= since))}
+    todo = [f for f in past if f.key not in have]
+    if not todo:
+        return 0
+    matches = _matches_by_league(session, {f.league for f in todo})
+    cache, n = {}, 0
+    for f in todo:
+        ref = datetime.combine(f.kickoff.date(), datetime.min.time())
+        k = (f.league, ref)
+        if k not in cache:
+            cache[k] = fit_league(matches.get(f.league, []), f.league, ref)
+        lm = cache[k]
+        if lm is None or f.home not in lm.attack or f.away not in lm.attack:
+            continue
+        lh, la, _ = lm.lambdas(f.home, f.away)
+        for b in strategy_bets_for(lh, la):
+            session.add(StrategyBet(fixture_key=f.key, team=b["team"], league=f.league, kickoff=f.kickoff,
+                                    home=f.home, away=f.away, line=b["line"], side=b["side"], lam=b["lam"],
+                                    p=b["p"], fair_odds=b["fair_odds"], underdog=b["underdog"]))
+            n += 1
+    session.commit()
+    if n:
+        logf(f"Histórico reconstruído: {n} apostas de jogos recentes")
+    return n
+
+
 def settle_strategy(session, logf=print) -> int:
     pending = session.scalars(select(StrategyBet).where(
         StrategyBet.result.is_(None), StrategyBet.kickoff < utcnow() - timedelta(hours=2))).all()
@@ -245,6 +278,8 @@ def run_daily(kind="daily"):
                                               "at": utcnow().isoformat()})
         csv_rows = data.fixtures_from_csv(session, leagues, today, config.DAYS_AHEAD, logf=rl)
         if not rows:
+            rows = data.fixtures_from_espn(session, leagues, today, config.DAYS_AHEAD, config.DAYS_BACK, logf=rl)
+        if not rows:
             rows = csv_rows
         else:
             # completar odds em falta (ex: plano grátis sem odds) com as do football-data.co.uk
@@ -252,14 +287,16 @@ def run_daily(kind="daily"):
             filled = 0
             for r in rows:
                 c = by_k.get((r["league"], r["kickoff"].date(), r["home"], r["away"]))
-                if c and not r["odds"]:
-                    r["odds"] = c["odds"]
+                if c and c["odds"]:
+                    # odds médias do football-data.co.uk são preferíveis às de uma só casa
+                    r["odds"] = {**(r["odds"] or {}), **c["odds"]}
                     filled += 1
             if filled:
                 rl(f"Odds completadas com football-data.co.uk: {filled} jogos")
         new = data.upsert_fixtures(session, rows)
         rl(f"Jogos guardados: {len(rows)} ({new} novos)")
         settle(session, logf=rl)
+        reconstruct_strategy(session, leagues, logf=rl)
         settle_strategy(session, logf=rl)
         if kv_get(session, "backtest") is None or kv_get(session, "strategy_backtest") is None:
             # propostas imediatas com parâmetros por omissão, antes do backtest (que demora)
