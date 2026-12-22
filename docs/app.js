@@ -81,8 +81,13 @@ function renderBank(all, bk) {
 
 async function load() {
   try {
-    const r = await fetch("data/bets.json?t=" + Date.now(), {cache: "no-store"});
-    DATA = await r.json();
+    // dados sempre frescos, gravados pelo GitHub 3x por dia (funciona em qualquer alojamento)
+    const urls = ["https://raw.githubusercontent.com/Jf19711/futebol-predictor-2.0/main/docs/data/bets.json?t=" + Date.now(),
+                  "data/bets.json?t=" + Date.now()];
+    for (const u of urls) {
+      try { const r = await fetch(u, {cache: "no-store"}); if (r.ok) { DATA = await r.json(); break; } } catch (e) { /* tenta a seguinte */ }
+    }
+    if (!DATA) throw new Error("sem dados");
   } catch (e) {
     $("#bets").innerHTML = '<div class="empty">Sem ligação. A mostrar a última versão guardada.</div>';
     return;
