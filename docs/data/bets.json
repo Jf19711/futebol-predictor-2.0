@@ -1,0 +1,171 @@
+{
+ "bank": {
+  "balance": 118.4,
+  "bets": 5,
+  "curve": [
+   {
+    "balance": 104.3,
+    "date": "2026-12-21"
+   },
+   {
+    "balance": 108.0,
+    "date": "2026-12-21"
+   },
+   {
+    "balance": 112.3,
+    "date": "2026-12-21"
+   },
+   {
+    "balance": 115.0,
+    "date": "2026-12-21"
+   },
+   {
+    "balance": 118.4,
+    "date": "2026-12-21"
+   }
+  ],
+  "hit_rate": 1.0,
+  "odds_factor": 0.93,
+  "profit": 18.4,
+  "stake": 5.0,
+  "start": 100.0,
+  "start_date": "2026-12-21",
+  "wins": 5
+ },
+ "bets": {
+  "401879202": {
+   "away": "Aston Villa",
+   "country": "Inglaterra",
+   "fair_odds": 2.004,
+   "goals": 2,
+   "home": "Chelsea",
+   "id": "401879202",
+   "kickoff": "2026-12-21T20:00:00",
+   "lam": 1.675,
+   "league": "E0",
+   "line": 1.5,
+   "odds": 1.86,
+   "p": 0.499,
+   "result": 1,
+   "score": "0-2",
+   "side": "O",
+   "team": "A",
+   "team_name": "Aston Villa"
+  },
+  "401882765": {
+   "away": "Real Betis",
+   "country": "Espanha",
+   "fair_odds": 1.656,
+   "goals": 1,
+   "home": "Athletic Club",
+   "id": "401882765",
+   "kickoff": "2026-12-21T20:00:00",
+   "lam": 1.366,
+   "league": "SP1",
+   "line": 1.5,
+   "odds": 1.54,
+   "p": 0.6038,
+   "result": 1,
+   "score": "2-1",
+   "side": "U",
+   "team": "A",
+   "team_name": "Real Betis"
+  },
+  "401885358": {
+   "away": "Estoril",
+   "country": "Portugal",
+   "fair_odds": 1.77,
+   "goals": null,
+   "home": "Sporting CP",
+   "id": "401885358",
+   "kickoff": "2026-12-22T20:45:00",
+   "lam": 0.832,
+   "league": "P1",
+   "line": 0.5,
+   "odds": 1.65,
+   "p": 0.5649,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "team": "A",
+   "team_name": "Estoril"
+  },
+  "401885360": {
+   "away": "Benfica",
+   "country": "Portugal",
+   "fair_odds": 1.87,
+   "goals": 2,
+   "home": "Rio Ave",
+   "id": "401885360",
+   "kickoff": "2026-12-21T18:45:00",
+   "lam": 0.765,
+   "league": "P1",
+   "line": 0.5,
+   "odds": 1.74,
+   "p": 0.5349,
+   "result": 1,
+   "score": "2-5",
+   "side": "O",
+   "team": "H",
+   "team_name": "Rio Ave"
+  },
+  "401885362": {
+   "away": "FC Porto",
+   "country": "Portugal",
+   "fair_odds": 1.809,
+   "goals": 3,
+   "home": "FC Famalicao",
+   "id": "401885362",
+   "kickoff": "2026-12-21T20:45:00",
+   "lam": 0.805,
+   "league": "P1",
+   "line": 0.5,
+   "odds": 1.68,
+   "p": 0.5529,
+   "result": 1,
+   "score": "3-4",
+   "side": "O",
+   "team": "H",
+   "team_name": "FC Famalicao"
+  },
+  "401885363": {
+   "away": "Académico de Viseu",
+   "country": "Portugal",
+   "fair_odds": 1.408,
+   "goals": null,
+   "home": "Braga",
+   "id": "401885363",
+   "kickoff": "2026-12-22T18:45:00",
+   "lam": 1.069,
+   "league": "P1",
+   "line": 1.5,
+   "odds": 1.31,
+   "p": 0.7103,
+   "result": null,
+   "score": null,
+   "side": "U",
+   "team": "A",
+   "team_name": "Académico de Viseu"
+  },
+  "401888220": {
+   "away": "Kocaelispor",
+   "country": "Turquia",
+   "fair_odds": 2.002,
+   "goals": 1,
+   "home": "Trabzonspor",
+   "id": "401888220",
+   "kickoff": "2026-12-21T17:00:00",
+   "lam": 0.692,
+   "league": "T1",
+   "line": 0.5,
+   "odds": 1.86,
+   "p": 0.4995,
+   "result": 1,
+   "score": "0-1",
+   "side": "O",
+   "team": "A",
+   "team_name": "Kocaelispor"
+  }
+ },
+ "updated_at": "2026-12-22T06:08:12.216020Z"
+}

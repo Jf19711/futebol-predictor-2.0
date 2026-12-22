@@ -1,5 +1,8 @@
 name: Testes
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore: ["docs/data/**"]
+  pull_request: {}
 jobs:
   test:
     runs-on: ubuntu-latest

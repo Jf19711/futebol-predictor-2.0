@@ -1,0 +1,99 @@
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const eur = x => (x >= 0 ? "" : "−") + Math.abs(x).toFixed(2).replace(".", ",") + " €";
+const odd = x => Number(x).toFixed(2).replace(".", ",");
+const pct = x => Math.round(x * 100) + "%";
+const time = iso => new Date(iso + "Z").toLocaleTimeString("pt-PT", {hour: "2-digit", minute: "2-digit"});
+const dayKey = iso => new Date(iso + "Z").toLocaleDateString("sv-SE");
+const dayName = key => {
+  const t = new Date(); const k = d => d.toLocaleDateString("sv-SE");
+  const add = n => { const d = new Date(t); d.setDate(d.getDate() + n); return k(d); };
+  if (key === k(t)) return "Hoje";
+  if (key === add(1)) return "Amanhã";
+  if (key === add(-1)) return "Ontem";
+  return new Date(key + "T12:00").toLocaleDateString("pt-PT", {weekday: "long", day: "2-digit", month: "2-digit"});
+};
+const betText = b => `${b.team_name} ${b.side === "O" ? "mais" : "menos"} de ${String(b.line).replace(".", ",")} golos`;
+
+let DATA = null;
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== b.dataset.tab);
+});
+
+function groupByDay(list) {
+  const g = {};
+  list.forEach(b => (g[dayKey(b.kickoff)] = g[dayKey(b.kickoff)] || []).push(b));
+  return g;
+}
+
+function renderBets(all) {
+  const now = Date.now();
+  const up = all.filter(b => b.result == null && new Date(b.kickoff + "Z").getTime() > now - 2 * 3600e3)
+                .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  if (!up.length) return '<div class="empty">Sem apostas para hoje e os próximos 2 dias.<br>A lista atualiza sozinha 3 vezes por dia.</div>';
+  return Object.entries(groupByDay(up)).map(([d, list]) => `<h2>${dayName(d)}</h2>` + list.map(b => `
+    <div class="card"><div class="row"><span class="sub">${time(b.kickoff)} · ${esc(b.country)}</span><span class="pill">${pct(b.p)}</span></div>
+      <div class="sub" style="margin:4px 0">${esc(b.home)} – ${esc(b.away)}</div>
+      <div class="bet">${esc(betText(b))}</div>
+      <div class="sub">Golos esperados ${odd(b.lam)} · aceitar odd ≥ <b>${odd(b.fair_odds)}</b></div></div>`).join("")).join("");
+}
+
+function renderHist(all) {
+  const done = all.filter(b => b.result === 0 || b.result === 1).sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+  if (!done.length) return '<div class="empty">Ainda sem apostas terminadas.</div>';
+  const wins = done.filter(b => b.result === 1).length;
+  let h = `<div class="kpis"><div class="kpi"><b>${wins}/${done.length}</b><span>Apostas certas</span></div>
+    <div class="kpi"><b>${pct(wins / done.length)}</b><span>Taxa de acerto</span></div></div>`;
+  for (const [d, list] of Object.entries(groupByDay(done))) {
+    const w = list.filter(b => b.result === 1).length;
+    h += `<h2>${dayName(d)} · ${w}/${list.length}</h2>` + list.map(b => `
+      <div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div>
+        <div class="sub">${esc(b.home)} ${esc(b.score || "")} ${esc(b.away)}</div></div>
+        <div class="res ${b.result ? "ok" : "bad"}">${b.result ? "✔" : "✘"}</div></div>`).join("");
+  }
+  return h;
+}
+
+function chart(curve, start) {
+  const v = [start, ...curve.map(c => c.balance)];
+  if (v.length < 2) return "";
+  const W = 600, H = 180, P = 14, min = Math.min(...v), max = Math.max(...v), r = (max - min) || 1;
+  const x = i => P + i * (W - 2 * P) / (v.length - 1), y = val => H - P - (val - min) / r * (H - 2 * P);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${P}" x2="${W - P}" y1="${y(start)}" y2="${y(start)}" stroke="#4b5b7a" stroke-dasharray="4 4"/>
+    <polyline fill="none" stroke="#22c55e" stroke-width="3" points="${v.map((val, i) => x(i).toFixed(1) + "," + y(val).toFixed(1)).join(" ")}"/></svg>`;
+}
+
+function renderBank(all, bk) {
+  const done = all.filter(b => b.result === 0 || b.result === 1).sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+  let h = `<div class="kpis"><div class="kpi"><b class="${bk.balance >= bk.start ? "ok" : "bad"}">${eur(bk.balance)}</b><span>Banca atual</span></div>
+    <div class="kpi"><b class="${bk.profit >= 0 ? "ok" : "bad"}">${bk.profit >= 0 ? "+" : ""}${eur(bk.profit)}</b><span>Lucro desde ${new Date(bk.start_date).toLocaleDateString("pt-PT")}</span></div></div>
+    <div class="card">${chart(bk.curve, bk.start) || '<div class="empty">O gráfico aparece com as primeiras apostas.</div>'}
+    <div class="sub" style="margin-top:8px">Começa com ${eur(bk.start)} e aposta ${eur(bk.stake)} em cada aposta simples. A odd usada é uma estimativa da casa (odd justa × ${String(bk.odds_factor).replace(".", ",")}).</div></div>`;
+  h += done.map(b => {
+    const p = b.result ? bk.stake * (b.odds - 1) : -bk.stake;
+    return `<div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div><div class="sub">${new Date(b.kickoff + "Z").toLocaleDateString("pt-PT")} · odd ${odd(b.odds)}</div></div>
+      <div class="${p >= 0 ? "ok" : "bad"}" style="font-weight:700">${p >= 0 ? "+" : ""}${eur(p)}</div></div>`;
+  }).join("");
+  return h;
+}
+
+async function load() {
+  try {
+    const r = await fetch("data/bets.json?t=" + Date.now(), {cache: "no-store"});
+    DATA = await r.json();
+  } catch (e) {
+    $("#bets").innerHTML = '<div class="empty">Sem ligação. A mostrar a última versão guardada.</div>';
+    return;
+  }
+  const all = Object.values(DATA.bets || {});
+  $("#upd").textContent = "Atualizado " + new Date(DATA.updated_at).toLocaleString("pt-PT", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+  $("#bets").innerHTML = renderBets(all);
+  $("#hist").innerHTML = renderHist(all);
+  $("#bank").innerHTML = renderBank(all, DATA.bank);
+}
+load();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if (location.hash) document.querySelector(`nav button[data-tab="${location.hash.slice(1)}"]`)?.click();

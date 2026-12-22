@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Predictor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header><img src="icons/icon-192.png" alt=""><b>Predictor</b><span id="upd" class="mut"></span></header>
+<nav>
+  <button data-tab="bets" class="on">Apostas</button>
+  <button data-tab="hist">Histórico</button>
+  <button data-tab="bank">Banca</button>
+</nav>
+<main>
+  <section id="bets"></section>
+  <section id="hist" hidden></section>
+  <section id="bank" hidden></section>
+</main>
+<footer>Apostas simples na equipa menos favorita, pela linha de golos mais próxima dos golos esperados. 18+ · Jogo responsável.</footer>
+<script src="app.js?v=1"></script>
+</body>
+</html>

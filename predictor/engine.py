@@ -1,0 +1,137 @@
+"""Atualização automática: apostas das equipas mais fracas, histórico e banca.
+
+Estado guardado em docs/data/bets.json (no GitHub, por isso nunca se perde).
+"""
+import json
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from .model import fit_league, team_goal_bet
+from .sources import LEAGUES, espn_games, results_history
+
+BANK_START_DATE = "2026-12-21"   # início da banca
+BANK_START = 100.0                # € iniciais
+STAKE = 5.0                       # € por aposta (simples)
+ODDS_FACTOR = 0.93                # odd estimada da casa = odd justa × 0.93 (margem típica)
+DAYS_AHEAD = 2                    # hoje + 2 dias
+MARGIN = 0.1
+
+
+def utcnow():
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def underdog_bet(lh: float, la: float) -> dict | None:
+    """Aposta na equipa menos favorita: linha mais próxima dos seus golos esperados."""
+    team, lam = ("H", lh) if lh < la else ("A", la)
+    b = team_goal_bet(lam, margin=MARGIN)
+    if not b:
+        return None
+    return dict(b, team=team, lam=round(lam, 3))
+
+
+def bet_won(side: str, line: float, goals: int) -> int:
+    return int((goals > line) == (side == "O"))
+
+
+def load(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text())
+    return {"bets": {}}
+
+
+def update(state: dict, today: date | None = None, log=print, history_fn=results_history, games_fn=espn_games) -> dict:
+    now = utcnow()
+    today = today or now.date()
+    bets = state.setdefault("bets", {})
+    start = date.fromisoformat(BANK_START_DATE)
+
+    # 1) histórico de resultados para treinar o modelo
+    hist = {lg: history_fn(lg, today) for lg in LEAGUES}
+    teams = {lg: sorted({m["home"] for m in v} | {m["away"] for m in v}) for lg, v in hist.items()}
+    log("Histórico: " + ", ".join(f"{lg} {len(v)}" for lg, v in hist.items()))
+
+    # 2) jogos: dias com apostas por resolver + desde o início da banca (1.ª vez) + hoje..hoje+2
+    pending_days = {date.fromisoformat(b["kickoff"][:10]) for b in bets.values() if b.get("result") is None}
+    first = not bets
+    days = set(pending_days) | {today + timedelta(days=i) for i in range(-1, DAYS_AHEAD + 1)}
+    if first:
+        days |= {start + timedelta(days=i) for i in range((today - start).days + 1)}
+    games = games_fn(teams, sorted(d for d in days if d >= start))
+    log(f"Jogos ESPN: {len(games)}")
+
+    models = {}
+
+    def model_for(lg, ref):
+        k = (lg, ref.date() if isinstance(ref, datetime) else ref)
+        if k not in models:
+            models[k] = fit_league(hist[lg], lg, datetime.combine(k[1], datetime.min.time()) if not isinstance(ref, datetime) else ref)
+        return models[k]
+
+    for g in games:
+        key = g["id"]
+        b = bets.get(key)
+        ko = g["kickoff"]
+        if g["finished"]:
+            if b is None and first and ko.date() >= start:
+                # reconstruir apostas passadas (modelo só com jogos anteriores a esse dia)
+                lm = model_for(g["league"], ko.date())
+                if lm and g["home"] in lm.attack and g["away"] in lm.attack:
+                    lh, la, _ = lm.lambdas(g["home"], g["away"])
+                    nb = underdog_bet(lh, la)
+                    if nb:
+                        b = bets[key] = _new_bet(g, nb)
+            if b is not None and b.get("result") is None and g["hg"] is not None:
+                goals = g["hg"] if b["team"] == "H" else g["ag"]
+                b["goals"], b["score"] = goals, f"{g['hg']}-{g['ag']}"
+                b["result"] = bet_won(b["side"], b["line"], goals)
+            continue
+        if g["started"] or ko <= now:
+            continue  # aposta congelada a partir do início do jogo
+        if ko.date() > today + timedelta(days=DAYS_AHEAD):
+            continue
+        lm = model_for(g["league"], now)
+        if not lm or g["home"] not in lm.attack or g["away"] not in lm.attack:
+            continue
+        lh, la, _ = lm.lambdas(g["home"], g["away"])
+        nb = underdog_bet(lh, la)
+        if nb:
+            bets[key] = _new_bet(g, nb)
+        elif key in bets and bets[key].get("result") is None:
+            del bets[key]
+    # jogos adiados há mais de 7 dias: anular
+    for b in bets.values():
+        if b.get("result") is None and datetime.fromisoformat(b["kickoff"]) < now - timedelta(days=7):
+            b["result"] = -1
+    state["updated_at"] = now.isoformat() + "Z"
+    state["bank"] = bank(bets)
+    return state
+
+
+def _new_bet(g: dict, nb: dict) -> dict:
+    team_name = g["home_name"] if nb["team"] == "H" else g["away_name"]
+    return {"id": g["id"], "league": g["league"], "country": LEAGUES[g["league"]][0],
+            "kickoff": g["kickoff"].isoformat(), "home": g["home_name"], "away": g["away_name"],
+            "team": nb["team"], "team_name": team_name, "line": nb["line"], "side": nb["side"],
+            "lam": nb["lam"], "p": nb["p"], "fair_odds": nb["fair_odds"],
+            "odds": round(max(1.01, nb["fair_odds"] * ODDS_FACTOR), 2),
+            "result": None, "goals": None, "score": None}
+
+
+def bank(bets: dict) -> dict:
+    settled = sorted((b for b in bets.values() if b.get("result") in (0, 1)), key=lambda b: b["kickoff"])
+    bal, curve, wins = BANK_START, [], 0
+    for b in settled:
+        profit = STAKE * (b["odds"] - 1) if b["result"] == 1 else -STAKE
+        wins += b["result"]
+        bal += profit
+        curve.append({"date": b["kickoff"][:10], "balance": round(bal, 2)})
+    n = len(settled)
+    return {"start": BANK_START, "start_date": BANK_START_DATE, "stake": STAKE, "odds_factor": ODDS_FACTOR,
+            "balance": round(bal, 2), "profit": round(bal - BANK_START, 2), "bets": n, "wins": wins,
+            "hit_rate": round(wins / n, 4) if n else None, "curve": curve}
+
+
+def save(state: dict, path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True))

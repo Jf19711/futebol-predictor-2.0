@@ -1,0 +1,62 @@
+from datetime import date, datetime, timedelta
+
+import numpy as np
+
+from predictor.engine import bank, bet_won, underdog_bet, update
+from predictor.model import team_goal_bet
+from predictor.teams import match_team
+
+
+def test_rule_matches_jorge_slip():
+    # boletim de 21/12: Kocaelispor 0.71, Rio Ave 0.78, Bétis 1.29, Aston Villa 1.61, Famalicão 0.84
+    expected = {0.71: (0.5, "O"), 0.781: (0.5, "O"), 1.286: (1.5, "U"), 1.608: (1.5, "O"), 0.84: (0.5, "O")}
+    for lam, want in expected.items():
+        b = team_goal_bet(lam)
+        assert (b["line"], b["side"]) == want, lam
+    assert team_goal_bet(0.55) is None
+
+
+def test_underdog_only():
+    b = underdog_bet(2.0, 0.84)
+    assert b["team"] == "A" and b["side"] == "O" and b["line"] == 0.5
+    assert bet_won("O", 0.5, 1) == 1 and bet_won("U", 1.5, 2) == 0
+
+
+def test_bank():
+    bets = {"1": dict(kickoff="2026-12-21T17:00:00", result=1, odds=1.8),
+            "2": dict(kickoff="2026-12-21T18:00:00", result=0, odds=1.5),
+            "3": dict(kickoff="2026-12-22T18:00:00", result=None, odds=1.5)}
+    bk = bank(bets)
+    assert bk["bets"] == 2 and bk["wins"] == 1
+    assert abs(bk["balance"] - (100 + 5 * 0.8 - 5)) < 1e-9
+
+
+def test_team_names():
+    assert match_team("FC Famalicao", ["Famalicao", "Porto"]) == "Famalicao"
+    assert match_team("Heart of Midlothian", ["Hearts", "Hibernian"]) == "Hearts"
+
+
+def test_update_end_to_end():
+    rng = np.random.default_rng(0)
+    teams = ["Alpha", "Beta", "Gamma", "Delta"]
+    strength = {"Alpha": 0.5, "Beta": 0.1, "Gamma": -0.1, "Delta": -0.5}
+    d0 = datetime(2025, 8, 1)
+    hist = []
+    for k in range(400):
+        h, a = rng.choice(teams, 2, replace=False)
+        hist.append(dict(date=d0 + timedelta(days=k), home=h, away=a,
+                         fthg=int(rng.poisson(np.exp(0.3 + strength[h] - strength[a]))),
+                         ftag=int(rng.poisson(np.exp(0.1 + strength[a] - strength[h])))))
+    today = date(2026, 12, 22)
+    games = [
+        dict(id="1", league="P1", kickoff=datetime(2026, 12, 21, 20), home="Beta", away="Gamma",
+             home_name="Beta", away_name="Gamma", finished=True, started=True, hg=2, ag=1),
+        dict(id="2", league="P1", kickoff=datetime(2030, 1, 1, 20), home="Alpha", away="Delta",
+             home_name="Alpha", away_name="Delta", finished=False, started=False, hg=None, ag=None),
+    ]
+    st = update({"bets": {}}, today=today, log=lambda *_: None,
+                history_fn=lambda lg, t: hist if lg == "P1" else [],
+                games_fn=lambda teams, dates: games)
+    assert "1" in st["bets"] and st["bets"]["1"]["result"] in (0, 1)
+    assert st["bets"]["1"]["team_name"] == "Gamma"
+    assert st["bank"]["bets"] == 1
