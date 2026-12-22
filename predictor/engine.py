@@ -11,7 +11,9 @@ from .sources import LEAGUES, espn_games, results_history
 
 BANK_START_DATE = "2026-12-21"   # início da banca
 BANK_START = 100.0                # € iniciais
-STAKE = 5.0                       # € por aposta (simples)
+STAKE = 10.0                      # € por aposta (simples) a partir de STAKE_FROM
+OLD_STAKE = 5.0                   # € por aposta antes de STAKE_FROM
+STAKE_FROM = "2026-12-22"
 ODDS_FACTOR = 0.93                # odd estimada da casa = odd justa × 0.93 (margem típica)
 DAYS_AHEAD = 2                    # hoje + 2 dias
 MARGIN = 0.1
@@ -115,19 +117,24 @@ def _new_bet(g: dict, nb: dict) -> dict:
             "team": nb["team"], "team_name": team_name, "line": nb["line"], "side": nb["side"],
             "lam": nb["lam"], "p": nb["p"], "fair_odds": nb["fair_odds"],
             "odds": round(max(1.01, nb["fair_odds"] * ODDS_FACTOR), 2),
-            "result": None, "goals": None, "score": None}
+            "stake": stake_for(g["kickoff"].isoformat()), "result": None, "goals": None, "score": None}
+
+
+def stake_for(kickoff_iso: str) -> float:
+    return OLD_STAKE if kickoff_iso[:10] < STAKE_FROM else STAKE
 
 
 def bank(bets: dict) -> dict:
     settled = sorted((b for b in bets.values() if b.get("result") in (0, 1)), key=lambda b: b["kickoff"])
     bal, curve, wins = BANK_START, [], 0
     for b in settled:
-        profit = STAKE * (b["odds"] - 1) if b["result"] == 1 else -STAKE
+        st = b.get("stake") or stake_for(b["kickoff"])
+        profit = st * (b["odds"] - 1) if b["result"] == 1 else -st
         wins += b["result"]
         bal += profit
         curve.append({"date": b["kickoff"][:10], "balance": round(bal, 2)})
     n = len(settled)
-    return {"start": BANK_START, "start_date": BANK_START_DATE, "stake": STAKE, "odds_factor": ODDS_FACTOR,
+    return {"start": BANK_START, "start_date": BANK_START_DATE, "stake": STAKE, "old_stake": OLD_STAKE, "stake_from": STAKE_FROM, "odds_factor": ODDS_FACTOR,
             "balance": round(bal, 2), "profit": round(bal - BANK_START, 2), "bets": n, "wins": wins,
             "hit_rate": round(wins / n, 4) if n else None, "curve": curve}
 

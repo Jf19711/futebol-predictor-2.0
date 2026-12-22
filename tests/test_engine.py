@@ -28,7 +28,9 @@ def test_bank():
             "3": dict(kickoff="2026-12-22T18:00:00", result=None, odds=1.5)}
     bk = bank(bets)
     assert bk["bets"] == 2 and bk["wins"] == 1
-    assert abs(bk["balance"] - (100 + 5 * 0.8 - 5)) < 1e-9
+    assert abs(bk["balance"] - (100 + 5 * 0.8 - 5)) < 1e-9  # 21/12: 5 €
+    bk2 = bank({"4": dict(kickoff="2026-12-23T18:00:00", result=1, odds=1.5)})
+    assert abs(bk2["balance"] - 105) < 1e-9  # a partir de 22/12: 10 €
 
 
 def test_team_names():

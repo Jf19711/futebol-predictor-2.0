@@ -26,8 +26,10 @@
   ],
   "hit_rate": 1.0,
   "odds_factor": 0.93,
+  "old_stake": 5.0,
   "profit": 18.4,
-  "stake": 5.0,
+  "stake": 10.0,
+  "stake_from": "2026-12-22",
   "start": 100.0,
   "start_date": "2026-12-21",
   "wins": 5
@@ -49,6 +51,7 @@
    "result": 1,
    "score": "0-2",
    "side": "O",
+   "stake": 5.0,
    "team": "A",
    "team_name": "Aston Villa"
   },
@@ -68,6 +71,7 @@
    "result": 1,
    "score": "2-1",
    "side": "U",
+   "stake": 5.0,
    "team": "A",
    "team_name": "Real Betis"
   },
@@ -87,6 +91,7 @@
    "result": null,
    "score": null,
    "side": "O",
+   "stake": 10.0,
    "team": "A",
    "team_name": "Estoril"
   },
@@ -106,6 +111,7 @@
    "result": 1,
    "score": "2-5",
    "side": "O",
+   "stake": 5.0,
    "team": "H",
    "team_name": "Rio Ave"
   },
@@ -125,6 +131,7 @@
    "result": 1,
    "score": "3-4",
    "side": "O",
+   "stake": 5.0,
    "team": "H",
    "team_name": "FC Famalicao"
   },
@@ -144,6 +151,7 @@
    "result": null,
    "score": null,
    "side": "U",
+   "stake": 10.0,
    "team": "A",
    "team_name": "Académico de Viseu"
   },
@@ -163,6 +171,7 @@
    "result": 1,
    "score": "0-1",
    "side": "O",
+   "stake": 5.0,
    "team": "A",
    "team_name": "Kocaelispor"
   }

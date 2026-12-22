@@ -70,10 +70,11 @@ function renderBank(all, bk) {
   let h = `<div class="kpis"><div class="kpi"><b class="${bk.balance >= bk.start ? "ok" : "bad"}">${eur(bk.balance)}</b><span>Banca atual</span></div>
     <div class="kpi"><b class="${bk.profit >= 0 ? "ok" : "bad"}">${bk.profit >= 0 ? "+" : ""}${eur(bk.profit)}</b><span>Lucro desde ${new Date(bk.start_date).toLocaleDateString("pt-PT")}</span></div></div>
     <div class="card">${chart(bk.curve, bk.start) || '<div class="empty">O gráfico aparece com as primeiras apostas.</div>'}
-    <div class="sub" style="margin-top:8px">Começa com ${eur(bk.start)} e aposta ${eur(bk.stake)} em cada aposta simples. A odd usada é uma estimativa da casa (odd justa × ${String(bk.odds_factor).replace(".", ",")}).</div></div>`;
+    <div class="sub" style="margin-top:8px">Começa com ${eur(bk.start)}. Aposta ${eur(bk.stake)} em cada aposta simples${bk.old_stake ? ` (${eur(bk.old_stake)} até ${new Date(bk.stake_from).toLocaleDateString("pt-PT", {day: "2-digit", month: "2-digit"})} exclusive)` : ""}. A odd usada é uma estimativa da casa (odd justa × ${String(bk.odds_factor).replace(".", ",")}).</div></div>`;
   h += done.map(b => {
-    const p = b.result ? bk.stake * (b.odds - 1) : -bk.stake;
-    return `<div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div><div class="sub">${new Date(b.kickoff + "Z").toLocaleDateString("pt-PT")} · odd ${odd(b.odds)}</div></div>
+    const st = b.stake || (b.kickoff.slice(0, 10) < (bk.stake_from || "") ? bk.old_stake : bk.stake);
+    const p = b.result ? st * (b.odds - 1) : -st;
+    return `<div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div><div class="sub">${new Date(b.kickoff + "Z").toLocaleDateString("pt-PT")} · ${eur(st)} a ${odd(b.odds)}</div></div>
       <div class="${p >= 0 ? "ok" : "bad"}" style="font-weight:700">${p >= 0 ? "+" : ""}${eur(p)}</div></div>`;
   }).join("");
   return h;
