@@ -40,18 +40,39 @@ function renderBets(all) {
       <div class="sub">Golos esperados ${odd(b.lam)} · aceitar odd ≥ <b>${odd(b.fair_odds)}</b></div></div>`).join("")).join("");
 }
 
-function renderHist(all) {
-  const done = all.filter(b => b.result === 0 || b.result === 1).sort((a, b) => b.kickoff.localeCompare(a.kickoff));
+const stakeOf = (b, bk) => b.stake || (b.kickoff.slice(0, 10) < (bk.stake_from || "") ? bk.old_stake : bk.stake);
+const profitOf = (b, bk) => b.result ? stakeOf(b, bk) * (b.odds - 1) : -stakeOf(b, bk);
+const sign = x => (x >= 0 ? "+" : "") + eur(x);
+
+function renderHist(all, bk) {
+  const done = all.filter(b => b.result === 0 || b.result === 1).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   if (!done.length) return '<div class="empty">Ainda sem apostas terminadas.</div>';
-  const wins = done.filter(b => b.result === 1).length;
-  let h = `<div class="kpis"><div class="kpi"><b>${wins}/${done.length}</b><span>Apostas certas</span></div>
+  // fecho mensal com conta corrente: a banca passa de um mês para o seguinte
+  const months = []; let bal = bk.start;
+  for (const b of done) {
+    const k = dayKey(b.kickoff).slice(0, 7);
+    let m = months[months.length - 1];
+    if (!m || m.key !== k) { m = {key: k, open: bal, bets: [], wins: 0, profit: 0}; months.push(m); }
+    const p = profitOf(b, bk); bal += p; m.profit += p; m.wins += b.result; m.bets.push(b); m.close = bal;
+  }
+  const wins = done.filter(b => b.result === 1).length, thisMonth = dayKey(new Date().toISOString().slice(0, 19)).slice(0, 7);
+  let h = `<div class="kpis"><div class="kpi"><b>${wins}/${done.length}</b><span>Apostas certas (total)</span></div>
     <div class="kpi"><b>${pct(wins / done.length)}</b><span>Taxa de acerto</span></div></div>`;
-  for (const [d, list] of Object.entries(groupByDay(done))) {
-    const w = list.filter(b => b.result === 1).length;
-    h += `<h2>${dayName(d)} · ${w}/${list.length}</h2>` + list.map(b => `
-      <div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div>
-        <div class="sub">${esc(b.home)} ${esc(b.score || "")} ${esc(b.away)}</div></div>
-        <div class="res ${b.result ? "ok" : "bad"}">${b.result ? "✔" : "✘"}</div></div>`).join("");
+  for (const m of months.reverse()) {
+    const name = new Date(m.key + "-15T12:00").toLocaleDateString("pt-PT", {month: "long", year: "numeric"}).replace(/^./, c => c.toUpperCase());
+    const live = m.key >= thisMonth;
+    h += `<h2 class="month">${name}${live ? " · em curso" : " · fechado"}</h2>
+      <div class="card close"><div class="row"><span class="sub">Banca no início</span><b>${eur(m.open)}</b></div>
+        <div class="row"><span class="sub">Apostas certas</span><b>${m.wins}/${m.bets.length} (${pct(m.wins / m.bets.length)})</b></div>
+        <div class="row"><span class="sub">Resultado do mês</span><b class="${m.profit >= 0 ? "ok" : "bad"}">${sign(m.profit)}</b></div>
+        <div class="row"><span class="sub">${live ? "Banca atual" : "Banca no fecho"}</span><b class="${m.close >= m.open ? "ok" : "bad"}">${eur(m.close)}</b></div></div>`;
+    for (const [d, list] of Object.entries(groupByDay([...m.bets].reverse()))) {
+      const w = list.filter(b => b.result === 1).length;
+      h += `<h3>${dayName(d)} · ${w}/${list.length}</h3>` + list.map(b => `
+        <div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div>
+          <div class="sub">${esc(b.home)} ${esc(b.score || "")} ${esc(b.away)} · ${sign(profitOf(b, bk))}</div></div>
+          <div class="res ${b.result ? "ok" : "bad"}">${b.result ? "✔" : "✘"}</div></div>`).join("");
+    }
   }
   return h;
 }
@@ -72,8 +93,7 @@ function renderBank(all, bk) {
     <div class="card">${chart(bk.curve, bk.start) || '<div class="empty">O gráfico aparece com as primeiras apostas.</div>'}
     <div class="sub" style="margin-top:8px">Começa com ${eur(bk.start)}. Aposta ${eur(bk.stake)} em cada aposta simples${bk.old_stake ? ` (${eur(bk.old_stake)} até ${new Date(bk.stake_from).toLocaleDateString("pt-PT", {day: "2-digit", month: "2-digit"})} exclusive)` : ""}. A odd usada é uma estimativa da casa (odd justa × ${String(bk.odds_factor).replace(".", ",")}).</div></div>`;
   h += done.map(b => {
-    const st = b.stake || (b.kickoff.slice(0, 10) < (bk.stake_from || "") ? bk.old_stake : bk.stake);
-    const p = b.result ? st * (b.odds - 1) : -st;
+    const st = stakeOf(b, bk), p = profitOf(b, bk);
     return `<div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div><div class="sub">${new Date(b.kickoff + "Z").toLocaleDateString("pt-PT")} · ${eur(st)} a ${odd(b.odds)}</div></div>
       <div class="${p >= 0 ? "ok" : "bad"}" style="font-weight:700">${p >= 0 ? "+" : ""}${eur(p)}</div></div>`;
   }).join("");
@@ -96,7 +116,7 @@ async function load() {
   const all = Object.values(DATA.bets || {});
   $("#upd").textContent = "Atualizado " + new Date(DATA.updated_at).toLocaleString("pt-PT", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
   $("#bets").innerHTML = renderBets(all);
-  $("#hist").innerHTML = renderHist(all);
+  $("#hist").innerHTML = renderHist(all, DATA.bank);
   $("#bank").innerHTML = renderBank(all, DATA.bank);
 }
 load();
