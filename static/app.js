@@ -207,10 +207,23 @@ loaders.bets = async () => {
 loaders.history = async () => {
   const el = $("#tab-history");
   el.innerHTML = '<div class="empty">A carregar…</div>';
-  const h = await api("/api/history").catch(() => null);
+  const [h, ap] = await Promise.all([api("/api/history").catch(() => null), api("/api/apostas").catch(() => null)]);
   if (!h) { el.innerHTML = '<div class="empty">Sem ligação ao servidor.</div>'; return; }
   const s = h.stats;
-  el.innerHTML = `<div class="card"><h3>Resultados reais dos prognósticos da app</h3><div class="mut" style="margin-bottom:8px">${h.pending} apostas à espera de resultado.</div>${statsKpis(s.all)}</div>
+  let top = "";
+  if (ap) {
+    const ls = ap.live_stats.all || {};
+    const byDay = {};
+    ap.recent.forEach(b => { const d = new Date(b.kickoff).toLocaleDateString("pt-PT", {weekday: "short", day: "2-digit", month: "2-digit"}); (byDay[d] = byDay[d] || []).push(b); });
+    top = `<div class="card"><h3>Histórico das apostas (separador Apostas)</h3>
+      ${ls.n ? `<div class="grid"><div class="kpi"><div class="v">${ls.n}</div><div class="l">Apostas resolvidas</div></div>
+        <div class="kpi"><div class="v pos">${Math.round(ls.n * ls.hit_rate)}</div><div class="l">Acertos</div></div>
+        <div class="kpi"><div class="v">${pct(ls.hit_rate)}</div><div class="l">Taxa de acerto</div></div>
+        <div class="kpi"><div class="v">${num(ls.break_even_odds)}</div><div class="l">Odd mínima p/ lucro</div></div></div>` : '<div class="mut">Ainda sem apostas resolvidas.</div>'}</div>
+      ${Object.entries(byDay).map(([d, list]) => `<div class="card"><h3>${d} · ${list.filter(b => b.result === 1).length}/${list.length} certas</h3><div class="scroll"><table><tr><th>Aposta</th><th>Golos</th><th></th></tr>
+        ${list.map(b => `<tr><td style="white-space:normal"><b>${esc(b.team_name)} ${b.side === "O" ? "mais" : "menos"} ${b.line}</b><br><span class="mut" style="font-size:12px">${esc(b.home)} – ${esc(b.away)}</span></td><td>${b.goals ?? "—"}</td><td>${b.result === 1 ? '<span class="pos">✔</span>' : '<span class="neg">✘</span>'}</td></tr>`).join("")}</table></div></div>`).join("")}`;
+  }
+  el.innerHTML = top + `<div class="card"><h3>Apostas com valor (EV) da app</h3><div class="mut" style="margin-bottom:8px">${h.pending} apostas à espera de resultado.</div>${statsKpis(s.all)}</div>
     <div class="card"><h3>Evolução (unidades)</h3>${lineChart([s.curve.map(c => c[1])], {zero: 0, labels: s.curve.length ? [s.curve[0][0], s.curve[s.curve.length - 1][0]] : null})}</div>
     <div class="card"><h3>Por mercado</h3>${breakdown(s.by_market, k => MK[k]) || '<div class="mut">—</div>'}</div>
     <div class="card"><h3>Por liga</h3>${breakdown(s.by_league, k => STATUS?.leagues?.[k] || k) || '<div class="mut">—</div>'}</div>
