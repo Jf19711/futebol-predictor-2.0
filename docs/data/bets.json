@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 118.4,
-  "bets": 5,
+  "balance": 108.4,
+  "bets": 6,
   "curve": [
    {
     "balance": 104.3,
@@ -22,12 +22,16 @@
    {
     "balance": 118.4,
     "date": "2026-12-21"
+   },
+   {
+    "balance": 108.4,
+    "date": "2026-12-22"
    }
   ],
-  "hit_rate": 1.0,
+  "hit_rate": 0.8333,
   "odds_factor": 0.93,
   "old_stake": 5.0,
-  "profit": 18.4,
+  "profit": 8.4,
   "stake": 10.0,
   "stake_from": "2026-12-22",
   "start": 100.0,
@@ -139,7 +143,7 @@
    "away": "Académico de Viseu",
    "country": "Portugal",
    "fair_odds": 1.408,
-   "goals": null,
+   "goals": 2,
    "home": "Braga",
    "id": "401885363",
    "kickoff": "2026-12-22T18:45:00",
@@ -148,8 +152,8 @@
    "line": 1.5,
    "odds": 1.31,
    "p": 0.7103,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "3-2",
    "side": "U",
    "stake": 10.0,
    "team": "A",
@@ -176,5 +180,5 @@
    "team_name": "Kocaelispor"
   }
  },
- "updated_at": "2026-12-22T18:42:45.205042Z"
+ "updated_at": "2026-12-22T22:38:48.636945Z"
 }
