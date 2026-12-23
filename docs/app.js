@@ -14,7 +14,10 @@ const dayName = key => {
   if (key === add(-1)) return "Ontem";
   return new Date(key + "T12:00").toLocaleDateString("pt-PT", {weekday: "long", day: "2-digit", month: "2-digit"});
 };
-const betText = b => `${b.team_name} ${b.side === "O" ? "mais" : "menos"} de ${String(b.line).replace(".", ",")} golos`;
+// Apostas II: os mesmos jogos, com "favorito ganha ou empata + ambas marcam"
+const toCombo = all => all.filter(b => b.combo).map(b => ({...b, ...b.combo, isCombo: true}));
+const comboText = b => `${b.fav === "H" ? b.home : b.away} ganha ou empata (${b.fav === "H" ? "1X" : "X2"}) + ambas marcam`;
+const betText = b => b.isCombo ? comboText(b) : `${b.team_name} ${b.side === "O" ? "mais" : "menos"} de ${String(b.line).replace(".", ",")} golos`;
 
 let DATA = null;
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
@@ -37,7 +40,7 @@ function renderBets(all) {
     <div class="card"><div class="row"><span class="sub">${time(b.kickoff)} · ${esc(b.country)}</span><span class="pill">${pct(b.p)}</span></div>
       <div class="sub" style="margin:4px 0">${esc(b.home)} – ${esc(b.away)}</div>
       <div class="bet">${esc(betText(b))}</div>
-      <div class="sub">Golos esperados ${odd(b.lam)} · aceitar odd ≥ <b>${odd(b.fair_odds)}</b></div></div>`).join("")).join("");
+      <div class="sub">${b.isCombo ? "" : `Golos esperados ${odd(b.lam)} · `}aceitar odd ≥ <b>${odd(b.fair_odds)}</b></div></div>`).join("")).join("");
 }
 
 const stakeOf = (b, bk) => b.stake || (b.kickoff.slice(0, 10) < (bk.stake_from || "") ? bk.old_stake : bk.stake);
@@ -117,6 +120,11 @@ async function load() {
   $("#upd").textContent = "Atualizado " + new Date(DATA.updated_at).toLocaleString("pt-PT", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
   $("#bets").innerHTML = renderBets(all);
   $("#hist").innerHTML = renderHist(all, DATA.bank);
+  const all2 = toCombo(all);
+  $("#bets2").innerHTML = renderBets(all2);
+  $("#hist2").innerHTML = renderHist(all2, DATA.bank) +
+    (all2.some(b => b.result === 0 || b.result === 1) ? '<div class="sub note">Simulação à parte: começa com ' + eur(DATA.bank.start) + ", com os mesmos valores por aposta e odds estimadas, e não mexe no separador Banca." +
+      (all2.some(b => b.retro) ? " Os jogos até 22/12 foram calculados depois de jogados, só com dados anteriores a cada jogo." : "") + "</div>" : "");
   $("#bank").innerHTML = renderBank(all, DATA.bank);
 }
 load();

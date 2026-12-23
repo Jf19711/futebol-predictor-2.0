@@ -62,3 +62,30 @@ def test_update_end_to_end():
     assert "1" in st["bets"] and st["bets"]["1"]["result"] in (0, 1)
     assert st["bets"]["1"]["team_name"] == "Gamma"
     assert st["bank"]["bets"] == 1
+    c = st["bets"]["1"]["combo"]
+    assert c["fav"] == "H" and c["result"] == 1  # 2-1: casa favorita ganha e ambas marcam
+    # jogo por disputar: a aposta II aparece logo com a aposta I e ainda sem resultado
+    st3 = update({"bets": {}}, today=date(2030, 1, 1), log=lambda *_: None,
+                 history_fn=lambda lg, t: hist if lg == "P1" else [], games_fn=lambda teams, dates: [dict(games[1], home="Beta", away="Gamma")])
+    for b in st3["bets"].values():
+        assert b["combo"]["result"] is None and b["combo"]["fav"] == "H"
+    assert len(st3["bets"]) == 1
+    # aposta antiga sem combo é completada sem alterar a original
+    old = dict(st["bets"]["1"]); old.pop("combo")
+    st2 = update({"bets": {"1": dict(old)}}, today=date(2026, 12, 24), log=lambda *_: None,
+                 history_fn=lambda lg, t: hist if lg == "P1" else [],
+                 games_fn=lambda teams, dates: games if date(2026, 12, 21) in dates else [])
+    b = st2["bets"]["1"]
+    assert b["combo"]["retro"] and b["combo"]["result"] == 1
+    assert {k: v for k, v in b.items() if k != "combo"} == old
+
+
+def test_combo():
+    from predictor.engine import combo_won
+    from predictor.model import combo_prob
+    assert combo_won("H", 1, 1) == 1 and combo_won("H", 2, 0) == 0 and combo_won("H", 1, 2) == 0
+    assert combo_won("A", 1, 2) == 1 and combo_won("A", 2, 1) == 0 and combo_won("A", 0, 0) == 0
+    rng = np.random.default_rng(1)
+    h, a = rng.poisson(1.8, 400000), rng.poisson(0.9, 400000)
+    assert abs(combo_prob(1.8, 0.9, 0.0, "H") - np.mean((h >= a) & (a >= 1))) < 0.005
+    assert abs(combo_prob(1.8, 0.9, -0.08, "H") - combo_prob(0.9, 1.8, -0.08, "A")) < 1e-9

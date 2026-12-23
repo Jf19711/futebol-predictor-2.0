@@ -6,7 +6,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from .model import fit_league, team_goal_bet
+from .model import combo_prob, fit_league, team_goal_bet
 from .sources import LEAGUES, espn_games, results_history
 
 BANK_START_DATE = "2026-12-21"   # início da banca
@@ -36,6 +36,19 @@ def bet_won(side: str, line: float, goals: int) -> int:
     return int((goals > line) == (side == "O"))
 
 
+def combo_bet(lh: float, la: float, rho: float, underdog: str) -> dict:
+    """Apostas II: favorito ganha ou empata + ambas marcam (1X no caso da casa, X2 no caso de fora)."""
+    fav = "A" if underdog == "H" else "H"
+    p = combo_prob(lh, la, rho, fav)
+    fair = round(1 / p, 3)
+    return {"fav": fav, "p": round(p, 4), "fair_odds": fair,
+            "odds": round(max(1.01, fair * ODDS_FACTOR), 2), "result": None}
+
+
+def combo_won(fav: str, hg: int, ag: int) -> int:
+    return int(hg >= 1 and ag >= 1 and (hg >= ag if fav == "H" else ag >= hg))
+
+
 def load(path: Path) -> dict:
     if path.exists():
         return json.loads(path.read_text())
@@ -55,6 +68,9 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
 
     # 2) jogos: dias com apostas por resolver + desde o início da banca (1.ª vez) + hoje..hoje+2
     pending_days = {date.fromisoformat(b["kickoff"][:10]) for b in bets.values() if b.get("result") is None}
+    # apostas anteriores à criação do separador Apostas II: ir buscar o jogo para as completar
+    pending_days |= {date.fromisoformat(b["kickoff"][:10]) for b in bets.values()
+                     if "combo" not in b and b.get("result") != -1}
     first = not bets
     days = set(pending_days) | {today + timedelta(days=i) for i in range(-1, DAYS_AHEAD + 1)}
     if first:
@@ -83,10 +99,19 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
                     nb = underdog_bet(lh, la)
                     if nb:
                         b = bets[key] = _new_bet(g, nb)
+                        b["combo"] = combo_bet(lh, la, lm.rho, nb["team"])
             if b is not None and b.get("result") is None and g["hg"] is not None:
                 goals = g["hg"] if b["team"] == "H" else g["ag"]
                 b["goals"], b["score"] = goals, f"{g['hg']}-{g['ag']}"
                 b["result"] = bet_won(b["side"], b["line"], goals)
+            if b is not None and "combo" not in b and b.get("result") != -1:
+                # calculada depois do jogo, mas com o modelo só com jogos anteriores a esse dia
+                lm = model_for(g["league"], ko.date())
+                if lm and g["home"] in lm.attack and g["away"] in lm.attack:
+                    lh, la, _ = lm.lambdas(g["home"], g["away"])
+                    b["combo"] = dict(combo_bet(lh, la, lm.rho, b["team"]), retro=True)
+            if b is not None and "combo" in b and b["combo"]["result"] is None and g["hg"] is not None:
+                b["combo"]["result"] = combo_won(b["combo"]["fav"], g["hg"], g["ag"])
             continue
         if g["started"] or ko <= now:
             continue  # aposta congelada a partir do início do jogo
@@ -99,12 +124,15 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
         nb = underdog_bet(lh, la)
         if nb:
             bets[key] = _new_bet(g, nb)
+            bets[key]["combo"] = combo_bet(lh, la, lm.rho, nb["team"])
         elif key in bets and bets[key].get("result") is None:
             del bets[key]
     # jogos adiados há mais de 7 dias: anular
     for b in bets.values():
         if b.get("result") is None and datetime.fromisoformat(b["kickoff"]) < now - timedelta(days=7):
             b["result"] = -1
+            if "combo" in b:
+                b["combo"]["result"] = -1
     state["updated_at"] = now.isoformat() + "Z"
     state["bank"] = bank(bets)
     return state

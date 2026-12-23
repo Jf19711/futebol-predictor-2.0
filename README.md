@@ -1,9 +1,11 @@
 # Predictor — apostas de golos da equipa menos favorita
 
-App simples (instalável no telemóvel) com 3 separadores:
+App simples (instalável no telemóvel) com 5 separadores:
 
 - **Apostas**: jogos de hoje e dos próximos 2 dias, com uma aposta simples por jogo na equipa menos favorita.
 - **Histórico**: apostas terminadas, por dia, com ✔/✘.
+- **Apostas II**: os mesmos jogos do separador Apostas, com "favorito ganha ou empata (1X/X2) + ambas marcam".
+- **Histórico II**: resultados das Apostas II, com simulação própria de 100 € (não mexe na Banca).
 - **Banca**: começa com 100 € a 21/12/2026, 5 € por aposta.
 
 ## Regra

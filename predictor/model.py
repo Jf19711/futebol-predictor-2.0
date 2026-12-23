@@ -108,6 +108,16 @@ def _fit_rho(hg, ag, lh, la, w) -> float:
     return round(best, 3)
 
 
+def combo_prob(lh: float, la: float, rho: float, fav: str, max_goals: int = 12) -> float:
+    """P(favorito ganha ou empata E ambas as equipas marcam), com correção Dixon-Coles."""
+    x, y = np.meshgrid(np.arange(max_goals + 1), np.arange(max_goals + 1), indexing="ij")
+    lf = np.array([lgamma(i + 1) for i in range(max_goals + 1)])
+    m = np.exp(x * log(lh) - lh - lf[x] + y * log(la) - la - lf[y])
+    m = m * _tau(x, y, np.full(x.shape, lh), np.full(x.shape, la), rho)
+    ok = (x >= 1) & (y >= 1) & ((x >= y) if fav == "H" else (y >= x))
+    return float(m[ok].sum() / m.sum())
+
+
 # ------------------------------------------------------------------ estratégia golos por equipa
 TEAM_LINES = (0.5, 1.5, 2.5)
 
