@@ -33,3 +33,10 @@ python scripts/update.py      # atualiza docs/data/bets.json
 pytest -q
 python -m http.server -d docs # http://localhost:8000
 ```
+
+## Competições
+- 11 campeonatos com modelo próprio (`predictor/sources.py`).
+- 2.as divisões de Espanha, Itália, Alemanha e França, taças, provas da UEFA e seleções (`predictor/competitions.py`),
+  com um modelo conjunto que põe os campeonatos na mesma escala (`predictor/pool.py`).
+- Só há aposta se as duas equipas tiverem jogos suficientes (10 nos clubes, 8 nas seleções).
+- Contam os 90 minutos. Se não for possível apurar os golos aos 90 minutos, a aposta é anulada.
