@@ -3,7 +3,7 @@
 Estado guardado em docs/data/bets.json (no GitHub, por isso nunca se perde).
 """
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -13,11 +13,10 @@ from .sources import LEAGUES, espn_games, results_history
 
 BANK_START_DATE = "2026-12-21"   # início da banca
 BANK_START = 100.0                # € iniciais
-STAKE = 10.0                      # € por aposta (simples) a partir de STAKE_FROM
-OLD_STAKE = 5.0                   # € por aposta antes de STAKE_FROM
-STAKE_FROM = "2026-12-22"
+STAKES = [("", 5.0), ("2026-12-22", 10.0), ("2026-12-23", 5.0)]  # € por aposta simples, a partir de cada data
 ODDS_FACTOR = 0.93                # odd estimada da casa = odd justa × 0.93 (margem típica)
 MAX_PER_DAY = 10                  # só as apostas com maior probabilidade de cada dia
+SHOW_HOUR = 18                    # as apostas de cada dia aparecem na app às 18h da véspera (hora de Portugal)
 DAYS_AHEAD = 2                    # hoje + 2 dias
 
 
@@ -55,9 +54,9 @@ def local_day(kickoff_iso: str) -> date:
     return datetime.fromisoformat(kickoff_iso).replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Europe/Lisbon")).date()
 
 
-def limit_per_day(bets: dict, before: set, now: datetime, today: date):
+def limit_per_day(bets: dict, before: set, now: datetime):
     """Deixa no máximo MAX_PER_DAY apostas por dia (hora de Portugal), as de maior probabilidade.
-    A partir da véspera, as já escolhidas têm prioridade, para a lista não mudar depois de vista.
+    Depois das 18h da véspera (hora a que aparecem na app), as já escolhidas têm prioridade, para a lista não mudar.
     Jogos já começados ou terminados nunca são retirados e ocupam lugar."""
     days = {}
     for k, b in bets.items():
@@ -65,7 +64,8 @@ def limit_per_day(bets: dict, before: set, now: datetime, today: date):
     for d, keys in days.items():
         free = [k for k in keys if bets[k].get("result") is None and datetime.fromisoformat(bets[k]["kickoff"]) > now]
         slots = max(0, MAX_PER_DAY - (len(keys) - len(free)))
-        locked = before if d <= today + timedelta(days=1) else set()
+        shown = datetime.combine(d - timedelta(days=1), time(SHOW_HOUR), ZoneInfo("Europe/Lisbon"))
+        locked = before if now.replace(tzinfo=timezone.utc) >= shown else set()
         free.sort(key=lambda k: (k not in locked, -bets[k]["p"], bets[k]["kickoff"], k))
         for k in free[slots:]:
             del bets[k]
@@ -167,7 +167,7 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
             bets[key]["combo"] = combo_bet(*pr, nb["team"])
         elif key in bets and bets[key].get("result") is None:
             del bets[key]
-    limit_per_day(bets, before, now, today)
+    limit_per_day(bets, before, now)
     # jogos adiados há mais de 7 dias: anular
     for b in bets.values():
         if b.get("result") is None and datetime.fromisoformat(b["kickoff"]) < now - timedelta(days=7):
@@ -190,7 +190,7 @@ def _new_bet(g: dict, nb: dict) -> dict:
 
 
 def stake_for(kickoff_iso: str) -> float:
-    return OLD_STAKE if kickoff_iso[:10] < STAKE_FROM else STAKE
+    return [v for d, v in STAKES if d <= kickoff_iso[:10]][-1]
 
 
 def bank(bets: dict) -> dict:
@@ -203,7 +203,7 @@ def bank(bets: dict) -> dict:
         bal += profit
         curve.append({"date": b["kickoff"][:10], "balance": round(bal, 2)})
     n = len(settled)
-    return {"start": BANK_START, "start_date": BANK_START_DATE, "stake": STAKE, "old_stake": OLD_STAKE, "stake_from": STAKE_FROM, "odds_factor": ODDS_FACTOR,
+    return {"start": BANK_START, "start_date": BANK_START_DATE, "stake": STAKES[-1][1], "odds_factor": ODDS_FACTOR,
             "balance": round(bal, 2), "profit": round(bal - BANK_START, 2), "bets": n, "wins": wins,
             "hit_rate": round(wins / n, 4) if n else None, "curve": curve}
 

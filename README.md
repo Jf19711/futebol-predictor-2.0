@@ -2,22 +2,22 @@
 
 App simples (instalável no telemóvel) com 5 separadores:
 
-- **Apostas**: jogos de hoje e dos próximos 2 dias, com uma aposta simples por jogo na equipa menos favorita.
+- **Apostas**: jogos de hoje e, a partir das 18h, os de amanhã, com uma aposta simples por jogo na equipa menos favorita.
 - **Histórico**: apostas terminadas, por dia, com ✔/✘.
 - **Apostas II**: os mesmos jogos do separador Apostas, com "favorito ganha ou empata (1X/X2) + ambas marcam".
 - **Histórico II**: resultados das Apostas II, com simulação própria de 100 € (não mexe na Banca).
-- **Banca**: começa com 100 € a 21/12/2026, 5 € por aposta.
+- **Banca**: começa com 100 € a 21/12/2026, 5 € por aposta (10 € só a 22/12/2026).
 
 ## Regra (desde 23/12/2026)
 Equipa com menos golos esperados (modelo Poisson/Dixon-Coles por liga): **mais de 0.5 golos**, só se os golos
 esperados dessa equipa estiverem entre **0.80 e 1.30**. Não há apostas de "menos". O histórico anterior mantém-se.
-No máximo 10 apostas por dia, as de maior probabilidade; a partir da véspera, as escolhidas mantêm prioridade.
+No máximo 10 apostas por dia, as de maior probabilidade; aparecem na app às 18h da véspera e a partir daí mantêm prioridade.
 
 A odd mostrada ("aceitar odd ≥") é a odd justa = 1 / probabilidade. A banca usa uma odd estimada da casa
 (odd justa × 0.93).
 
 ## Como funciona (tudo automático e grátis)
-- **GitHub Actions** (`.github/workflows/update.yml`) corre às 06:00, 12:00 e 18:00 UTC:
+- **GitHub Actions** (`.github/workflows/update.yml`) corre várias vezes por dia:
   descarrega resultados (football-data.co.uk) e jogos (ESPN), calcula as apostas, resolve as terminadas
   e grava tudo em `docs/data/bets.json` (o histórico fica guardado no próprio repositório).
 - **GitHub Pages** serve a app a partir da pasta `docs/` — sem servidor, sem adormecer, publica sozinho.

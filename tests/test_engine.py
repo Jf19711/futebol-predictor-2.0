@@ -29,7 +29,9 @@ def test_bank():
     assert bk["bets"] == 2 and bk["wins"] == 1
     assert abs(bk["balance"] - (100 + 5 * 0.8 - 5)) < 1e-9  # 21/12: 5 €
     bk2 = bank({"4": dict(kickoff="2026-12-23T18:00:00", result=1, odds=1.5)})
-    assert abs(bk2["balance"] - 105) < 1e-9  # a partir de 22/12: 10 €
+    assert abs(bk2["balance"] - 102.5) < 1e-9  # a partir de 23/12: 5 €
+    bk3 = bank({"5": dict(kickoff="2026-12-22T18:00:00", result=1, odds=1.5)})
+    assert abs(bk3["balance"] - 105) < 1e-9  # só a 22/12: 10 €
 
 
 def test_team_names():
@@ -92,7 +94,7 @@ def test_combo():
 
 def test_limit_per_day():
     from predictor.engine import limit_per_day
-    now, today = datetime(2026, 12, 26, 13), date(2026, 12, 26)
+    now = datetime(2026, 12, 26, 13)
 
     def mk(day, hour, p, result=None):
         return dict(kickoff=f"2026-12-{day}T{hour}:00:00", p=p, result=result)
@@ -100,7 +102,12 @@ def test_limit_per_day():
     bets |= {"feito": mk(26, 11, 0.5, 1), "a_decorrer": mk(26, 12, 0.5)}
     bets |= {f"b{i}": mk(28, 20, 0.55 + i / 100) for i in range(15)}
     bets["c"] = mk(27, 20, 0.6)
-    limit_per_day(bets, {"a0"}, now, today)
+    limit_per_day(bets, {"a0", "b0"}, now)
     d26 = {k for k in bets if bets[k]["kickoff"][8:10] == "26"}
     assert len(d26) == 10 and {"feito", "a_decorrer", "a0", "a11"} <= d26 and "a1" not in d26
     assert {k for k in bets if k[0] == "b"} == {f"b{i}" for i in range(5, 15)} and "c" in bets
+    # véspera: antes das 18h ainda se escolhe pelas melhores, depois das 18h mantém-se o que já apareceu
+    for hour, kept in ((17, False), (18, True)):
+        x = {f"b{i}": mk(28, 20, 0.55 + i / 100) for i in range(15)}
+        limit_per_day(x, {"b0"}, datetime(2026, 12, 27, hour, 5))
+        assert len(x) == 10 and ("b0" in x) == kept
