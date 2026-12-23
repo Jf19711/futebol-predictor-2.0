@@ -34,10 +34,8 @@
   ],
   "hit_rate": 0.8571,
   "odds_factor": 0.93,
-  "old_stake": 5.0,
   "profit": 14.9,
-  "stake": 10.0,
-  "stake_from": "2026-12-22",
+  "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
   "wins": 6
@@ -240,5 +238,5 @@
    "team_name": "Kocaelispor"
   }
  },
- "updated_at": "2026-12-23T04:08:04.570984Z"
+ "updated_at": "2026-12-23T04:12:10.848565Z"
 }
