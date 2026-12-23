@@ -1,4 +1,4 @@
-# Netlify: publica a pasta docs/ quando a app muda.
+# Netlify: publica a pasta docs/ sempre que a app muda (ligado ao GitHub).
 # As atualizações de dados (3x por dia) não precisam de publicação: a app lê-as diretamente do GitHub.
 [build]
   publish = "docs"
