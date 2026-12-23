@@ -16,7 +16,6 @@ OLD_STAKE = 5.0                   # € por aposta antes de STAKE_FROM
 STAKE_FROM = "2026-12-22"
 ODDS_FACTOR = 0.93                # odd estimada da casa = odd justa × 0.93 (margem típica)
 DAYS_AHEAD = 2                    # hoje + 2 dias
-MARGIN = 0.1
 
 
 def utcnow():
@@ -24,9 +23,9 @@ def utcnow():
 
 
 def underdog_bet(lh: float, la: float) -> dict | None:
-    """Aposta na equipa menos favorita: linha mais próxima dos seus golos esperados."""
+    """Aposta na equipa menos favorita: mais de 0.5 golos, com 0.80 a 1.30 golos esperados."""
     team, lam = ("H", lh) if lh < la else ("A", la)
-    b = team_goal_bet(lam, margin=MARGIN)
+    b = team_goal_bet(lam)
     if not b:
         return None
     return dict(b, team=team, lam=round(lam, 3))

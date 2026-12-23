@@ -8,10 +8,9 @@ App simples (instalável no telemóvel) com 5 separadores:
 - **Histórico II**: resultados das Apostas II, com simulação própria de 100 € (não mexe na Banca).
 - **Banca**: começa com 100 € a 21/12/2026, 5 € por aposta.
 
-## Regra
-Para a equipa com menos golos esperados (modelo Poisson/Dixon-Coles por liga), escolhe-se a linha de golos
-**mais próxima** (0.5, 1.5 ou 2.5). Golos esperados acima da linha → **Mais**; abaixo → **Menos**.
-Fica de fora se a distância for menor que 0.1. Ex.: 0.71 → mais de 0.5; 1.29 → menos de 1.5; 1.61 → mais de 1.5.
+## Regra (desde 23/12/2026)
+Equipa com menos golos esperados (modelo Poisson/Dixon-Coles por liga): **mais de 0.5 golos**, só se os golos
+esperados dessa equipa estiverem entre **0.80 e 1.30**. Não há apostas de "menos". O histórico anterior mantém-se.
 
 A odd mostrada ("aceitar odd ≥") é a odd justa = 1 / probabilidade. A banca usa uma odd estimada da casa
 (odd justa × 0.93).

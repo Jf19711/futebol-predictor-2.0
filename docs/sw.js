@@ -1,5 +1,5 @@
-const CACHE = "predictor-simples-v5";
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "styles.css?v=5", "app.js?v=5", "icons/icon-192.png"]))); self.skipWaiting(); });
+const CACHE = "predictor-simples-v6";
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "styles.css?v=6", "app.js?v=6", "icons/icon-192.png"]))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;

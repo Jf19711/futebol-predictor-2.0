@@ -119,7 +119,7 @@ def combo_prob(lh: float, la: float, rho: float, fav: str, max_goals: int = 12) 
 
 
 # ------------------------------------------------------------------ estratégia golos por equipa
-TEAM_LINES = (0.5, 1.5, 2.5)
+LAM_MIN, LAM_MAX = 0.80, 1.30   # golos esperados aceites para a equipa menos favorita
 
 
 def team_goal_cdf(lam: float, k: int) -> float:
@@ -127,21 +127,9 @@ def team_goal_cdf(lam: float, k: int) -> float:
     return sum(exp(i * log(max(lam, 1e-9)) - lam - lgamma(i + 1)) for i in range(k + 1))
 
 
-def team_goal_bet(lam: float, margin: float = 0.1, p_min: float = 0.45, p_max: float = 0.95) -> dict | None:
-    """Linha de golos da equipa (0.5/1.5/2.5) MAIS PRÓXIMA dos golos esperados:
-    golos esperados acima da linha -> Mais; abaixo -> Menos.
-    Se a linha mais próxima estiver a menos de `margin`, não há aposta.
-
-    Ex.: 0.71 -> Mais 0.5 ; 0.84 -> Mais 0.5 ; 1.29 -> Menos 1.5 ; 1.61 -> Mais 1.5.
-    """
-    line = min(TEAM_LINES, key=lambda l: abs(lam - l))
-    dist = lam - line
-    if abs(dist) < margin:
+def team_goal_bet(lam: float) -> dict | None:
+    """Mais de 0.5 golos da equipa, só se os golos esperados estiverem entre 0.80 e 1.30 (inclusive)."""
+    if not (LAM_MIN <= round(lam, 2) <= LAM_MAX):
         return None
-    side = "O" if dist > 0 else "U"
-    p_under = team_goal_cdf(lam, int(line))
-    p = 1 - p_under if side == "O" else p_under
-    if not (p_min <= p <= p_max):
-        return None
-    return {"line": line, "side": side, "p": round(p, 4), "fair_odds": round(1 / p, 3),
-            "margin": round(abs(dist), 3)}
+    p = 1 - team_goal_cdf(lam, 0)
+    return {"line": 0.5, "side": "O", "p": round(p, 4), "fair_odds": round(1 / p, 3)}

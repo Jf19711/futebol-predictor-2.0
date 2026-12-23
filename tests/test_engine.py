@@ -7,13 +7,12 @@ from predictor.model import team_goal_bet
 from predictor.teams import match_team
 
 
-def test_rule_matches_jorge_slip():
-    # boletim de 21/12: Kocaelispor 0.71, Rio Ave 0.78, Bétis 1.29, Aston Villa 1.61, Famalicão 0.84
-    expected = {0.71: (0.5, "O"), 0.781: (0.5, "O"), 1.286: (1.5, "U"), 1.608: (1.5, "O"), 0.84: (0.5, "O")}
-    for lam, want in expected.items():
+def test_rule():
+    for lam in (0.80, 0.84, 1.07, 1.30):
         b = team_goal_bet(lam)
-        assert (b["line"], b["side"]) == want, lam
-    assert team_goal_bet(0.55) is None
+        assert (b["line"], b["side"]) == (0.5, "O"), lam
+    for lam in (0.55, 0.78, 1.32, 1.61, 2.2):
+        assert team_goal_bet(lam) is None, lam
 
 
 def test_underdog_only():
