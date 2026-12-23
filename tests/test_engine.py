@@ -88,3 +88,19 @@ def test_combo():
     h, a = rng.poisson(1.8, 400000), rng.poisson(0.9, 400000)
     assert abs(combo_prob(1.8, 0.9, 0.0, "H") - np.mean((h >= a) & (a >= 1))) < 0.005
     assert abs(combo_prob(1.8, 0.9, -0.08, "H") - combo_prob(0.9, 1.8, -0.08, "A")) < 1e-9
+
+
+def test_limit_per_day():
+    from predictor.engine import limit_per_day
+    now, today = datetime(2026, 12, 26, 13), date(2026, 12, 26)
+
+    def mk(day, hour, p, result=None):
+        return dict(kickoff=f"2026-12-{day}T{hour}:00:00", p=p, result=result)
+    bets = {f"a{i}": mk(26, 20, 0.55 + i / 100) for i in range(12)}
+    bets |= {"feito": mk(26, 11, 0.5, 1), "a_decorrer": mk(26, 12, 0.5)}
+    bets |= {f"b{i}": mk(28, 20, 0.55 + i / 100) for i in range(15)}
+    bets["c"] = mk(27, 20, 0.6)
+    limit_per_day(bets, {"a0"}, now, today)
+    d26 = {k for k in bets if bets[k]["kickoff"][8:10] == "26"}
+    assert len(d26) == 10 and {"feito", "a_decorrer", "a0", "a11"} <= d26 and "a1" not in d26
+    assert {k for k in bets if k[0] == "b"} == {f"b{i}" for i in range(5, 15)} and "c" in bets

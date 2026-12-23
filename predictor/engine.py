@@ -5,6 +5,7 @@ Estado guardado em docs/data/bets.json (no GitHub, por isso nunca se perde).
 import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from .competitions import NAMES
 from .model import combo_prob, fit_league, team_goal_bet
@@ -16,6 +17,7 @@ STAKE = 10.0                      # € por aposta (simples) a partir de STAKE_F
 OLD_STAKE = 5.0                   # € por aposta antes de STAKE_FROM
 STAKE_FROM = "2026-12-22"
 ODDS_FACTOR = 0.93                # odd estimada da casa = odd justa × 0.93 (margem típica)
+MAX_PER_DAY = 10                  # só as apostas com maior probabilidade de cada dia
 DAYS_AHEAD = 2                    # hoje + 2 dias
 
 
@@ -49,6 +51,26 @@ def combo_won(fav: str, hg: int, ag: int) -> int:
     return int(hg >= 1 and ag >= 1 and (hg >= ag if fav == "H" else ag >= hg))
 
 
+def local_day(kickoff_iso: str) -> date:
+    return datetime.fromisoformat(kickoff_iso).replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Europe/Lisbon")).date()
+
+
+def limit_per_day(bets: dict, before: set, now: datetime, today: date):
+    """Deixa no máximo MAX_PER_DAY apostas por dia (hora de Portugal), as de maior probabilidade.
+    A partir da véspera, as já escolhidas têm prioridade, para a lista não mudar depois de vista.
+    Jogos já começados ou terminados nunca são retirados e ocupam lugar."""
+    days = {}
+    for k, b in bets.items():
+        days.setdefault(local_day(b["kickoff"]), []).append(k)
+    for d, keys in days.items():
+        free = [k for k in keys if bets[k].get("result") is None and datetime.fromisoformat(bets[k]["kickoff"]) > now]
+        slots = max(0, MAX_PER_DAY - (len(keys) - len(free)))
+        locked = before if d <= today + timedelta(days=1) else set()
+        free.sort(key=lambda k: (k not in locked, -bets[k]["p"], bets[k]["kickoff"], k))
+        for k in free[slots:]:
+            del bets[k]
+
+
 def load(path: Path) -> dict:
     if path.exists():
         return json.loads(path.read_text())
@@ -59,6 +81,7 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
     now = utcnow()
     today = today or now.date()
     bets = state.setdefault("bets", {})
+    before = set(bets)
     start = date.fromisoformat(BANK_START_DATE)
 
     # 1) histórico de resultados para treinar o modelo
@@ -144,6 +167,7 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
             bets[key]["combo"] = combo_bet(*pr, nb["team"])
         elif key in bets and bets[key].get("result") is None:
             del bets[key]
+    limit_per_day(bets, before, now, today)
     # jogos adiados há mais de 7 dias: anular
     for b in bets.values():
         if b.get("result") is None and datetime.fromisoformat(b["kickoff"]) < now - timedelta(days=7):
