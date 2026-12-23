@@ -73,7 +73,7 @@ function renderHist(all, bk) {
       const w = list.filter(b => b.result === 1).length;
       h += `<h3>${dayName(d)} · ${w}/${list.length}</h3>` + list.map(b => `
         <div class="card row"><div><div style="font-weight:600">${esc(betText(b))}</div>
-          <div class="sub">${esc(b.home)} ${esc(b.score || "")} ${esc(b.away)} · ${sign(profitOf(b, bk))}</div></div>
+          <div class="sub">${esc(b.home)} ${esc(b.score || "")} ${esc(b.away)}${b.extra_time ? " (aos 90 min)" : ""} · ${sign(profitOf(b, bk))}</div></div>
           <div class="res ${b.result ? "ok" : "bad"}">${b.result ? "✔" : "✘"}</div></div>`).join("");
     }
   }

@@ -64,6 +64,47 @@ def results_history(league: str, today: date) -> list[dict]:
     return out
 
 
+def regulation_goals(comp: dict, home: dict, away: dict, status: str) -> tuple[int | None, int | None]:
+    """Golos aos 90 minutos (é o que conta nas apostas). Com prolongamento, conta só os golos até ao minuto 90
+    (com descontos); se a lista de golos não bater certo com o resultado, devolve None e a aposta é anulada."""
+    try:
+        h, a = int(home.get("score")), int(away.get("score"))
+    except (TypeError, ValueError):
+        return None, None
+    if status in ("STATUS_FULL_TIME", "STATUS_FINAL"):
+        return h, a
+    if status not in ("STATUS_FINAL_AET", "STATUS_FINAL_PEN"):
+        return None, None
+    hid, aid = str(home["team"].get("id")), str(away["team"].get("id"))
+    goals = [(str((d.get("team") or {}).get("id")), (d.get("clock") or {}).get("value"))
+             for d in comp.get("details") or [] if d.get("scoringPlay") and not d.get("shootout")]
+    if any(t is None for _, t in goals) or [sum(x == i for x, _ in goals) for i in (hid, aid)] != [h, a]:
+        return None, None
+    return sum(x == hid and t <= 5400 for x, t in goals), sum(x == aid and t <= 5400 for x, t in goals)
+
+
+def event_row(e: dict) -> dict | None:
+    """Jogo da ESPN em formato compacto, com as equipas identificadas pelo id."""
+    try:
+        comp = e["competitions"][0]
+        t = {c["homeAway"]: c for c in comp["competitors"]}
+        h, a = t["home"], t["away"]
+        ko = datetime.fromisoformat(e["date"].replace("Z", "+00:00")).astimezone(timezone.utc).replace(tzinfo=None)
+        ids = str(h["team"]["id"]), str(a["team"]["id"])
+        names = h["team"]["displayName"], a["team"]["displayName"]
+    except (KeyError, IndexError, ValueError):
+        return None
+    st = (comp.get("status") or e.get("status") or {}).get("type", {})
+    name = st.get("name", "")
+    if "POSTPONED" in name or "CANCELED" in name:
+        return None
+    done = bool(st.get("completed"))
+    hg, ag = regulation_goals(comp, h, a, name) if done else (None, None)
+    return dict(id=str(e.get("id")), date=ko.isoformat(), h=ids[0], a=ids[1], hn=names[0], an=names[1], hg=hg, ag=ag,
+                neutral=bool(comp.get("neutralSite")), done=done, started=name not in ("STATUS_SCHEDULED", ""),
+                et=name in ("STATUS_FINAL_AET", "STATUS_FINAL_PEN"))
+
+
 def parse_espn(data: dict, league: str, teams: list[str]) -> list[dict]:
     out = []
     for e in data.get("events", []) or []:
@@ -79,16 +120,11 @@ def parse_espn(data: dict, league: str, teams: list[str]) -> list[dict]:
         if "POSTPONED" in name or "CANCELED" in name:
             continue
         done = bool(st.get("completed"))
-
-        def sc(x):
-            try:
-                return int(x.get("score"))
-            except (TypeError, ValueError):
-                return None
+        hg, ag = regulation_goals(comp, t["home"], t["away"], name) if done else (None, None)
         out.append(dict(id=str(e.get("id")), league=league, kickoff=ko,
                         home=match_team(hs, teams) or hs, away=match_team(as_, teams) or as_,
                         home_name=hs, away_name=as_, finished=done, started=name not in ("STATUS_SCHEDULED", ""),
-                        hg=sc(t["home"]) if done else None, ag=sc(t["away"]) if done else None))
+                        hg=hg, ag=ag, extra_time=name in ("STATUS_FINAL_AET", "STATUS_FINAL_PEN")))
     return out
 
 

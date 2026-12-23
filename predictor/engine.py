@@ -6,6 +6,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from .competitions import NAMES
 from .model import combo_prob, fit_league, team_goal_bet
 from .sources import LEAGUES, espn_games, results_history
 
@@ -54,7 +55,7 @@ def load(path: Path) -> dict:
     return {"bets": {}}
 
 
-def update(state: dict, today: date | None = None, log=print, history_fn=results_history, games_fn=espn_games) -> dict:
+def update(state: dict, today: date | None = None, log=print, history_fn=results_history, games_fn=espn_games, extra_fn=None) -> dict:
     now = utcnow()
     today = today or now.date()
     bets = state.setdefault("bets", {})
@@ -77,6 +78,15 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
     games = games_fn(teams, sorted(d for d in days if d >= start))
     log(f"Jogos ESPN: {len(games)}")
 
+    # 3) 2.as divisões, taças, provas europeias e seleções (uma falha aqui não afeta os campeonatos)
+    extra = None
+    if extra_fn:
+        try:
+            extra = extra_fn(today, log=log)
+            games = games + [g for g in extra.games if g["kickoff"].date() >= start]
+        except Exception as e:  # noqa: BLE001
+            log(f"Competições extra indisponíveis: {e!r}")
+
     models = {}
 
     def model_for(lg, ref):
@@ -85,6 +95,16 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
             models[k] = fit_league(hist[lg], lg, datetime.combine(k[1], datetime.min.time()) if not isinstance(ref, datetime) else ref)
         return models[k]
 
+    def predict(g, ref):
+        """(golos casa, golos fora, rho) ou None se faltarem dados de alguma equipa."""
+        if g["league"] not in LEAGUES:
+            return extra.predict(g, ref if isinstance(ref, datetime) else datetime.combine(ref, datetime.min.time()))
+        lm = model_for(g["league"], ref)
+        if not lm or g["home"] not in lm.attack or g["away"] not in lm.attack:
+            return None
+        lh, la, _ = lm.lambdas(g["home"], g["away"])
+        return lh, la, lm.rho
+
     for g in games:
         key = g["id"]
         b = bets.get(key)
@@ -92,23 +112,22 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
         if g["finished"]:
             if b is None and first and ko.date() >= start:
                 # reconstruir apostas passadas (modelo só com jogos anteriores a esse dia)
-                lm = model_for(g["league"], ko.date())
-                if lm and g["home"] in lm.attack and g["away"] in lm.attack:
-                    lh, la, _ = lm.lambdas(g["home"], g["away"])
-                    nb = underdog_bet(lh, la)
-                    if nb:
-                        b = bets[key] = _new_bet(g, nb)
-                        b["combo"] = combo_bet(lh, la, lm.rho, nb["team"])
+                pr = predict(g, ko.date())
+                nb = underdog_bet(*pr[:2]) if pr else None
+                if nb:
+                    b = bets[key] = _new_bet(g, nb)
+                    b["combo"] = combo_bet(*pr, nb["team"])
             if b is not None and b.get("result") is None and g["hg"] is not None:
                 goals = g["hg"] if b["team"] == "H" else g["ag"]
                 b["goals"], b["score"] = goals, f"{g['hg']}-{g['ag']}"
                 b["result"] = bet_won(b["side"], b["line"], goals)
+                if g.get("extra_time"):
+                    b["extra_time"] = True
             if b is not None and "combo" not in b and b.get("result") != -1:
                 # calculada depois do jogo, mas com o modelo só com jogos anteriores a esse dia
-                lm = model_for(g["league"], ko.date())
-                if lm and g["home"] in lm.attack and g["away"] in lm.attack:
-                    lh, la, _ = lm.lambdas(g["home"], g["away"])
-                    b["combo"] = dict(combo_bet(lh, la, lm.rho, b["team"]), retro=True)
+                pr = predict(g, ko.date())
+                if pr:
+                    b["combo"] = dict(combo_bet(*pr, b["team"]), retro=True)
             if b is not None and "combo" in b and b["combo"]["result"] is None and g["hg"] is not None:
                 b["combo"]["result"] = combo_won(b["combo"]["fav"], g["hg"], g["ag"])
             continue
@@ -116,14 +135,13 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
             continue  # aposta congelada a partir do início do jogo
         if ko.date() > today + timedelta(days=DAYS_AHEAD):
             continue
-        lm = model_for(g["league"], now)
-        if not lm or g["home"] not in lm.attack or g["away"] not in lm.attack:
+        pr = predict(g, now)
+        if not pr:
             continue
-        lh, la, _ = lm.lambdas(g["home"], g["away"])
-        nb = underdog_bet(lh, la)
+        nb = underdog_bet(*pr[:2])
         if nb:
             bets[key] = _new_bet(g, nb)
-            bets[key]["combo"] = combo_bet(lh, la, lm.rho, nb["team"])
+            bets[key]["combo"] = combo_bet(*pr, nb["team"])
         elif key in bets and bets[key].get("result") is None:
             del bets[key]
     # jogos adiados há mais de 7 dias: anular
@@ -139,7 +157,7 @@ def update(state: dict, today: date | None = None, log=print, history_fn=results
 
 def _new_bet(g: dict, nb: dict) -> dict:
     team_name = g["home_name"] if nb["team"] == "H" else g["away_name"]
-    return {"id": g["id"], "league": g["league"], "country": LEAGUES[g["league"]][0],
+    return {"id": g["id"], "league": g["league"], "country": LEAGUES[g["league"]][0] if g["league"] in LEAGUES else NAMES[g["league"]],
             "kickoff": g["kickoff"].isoformat(), "home": g["home_name"], "away": g["away_name"],
             "team": nb["team"], "team_name": team_name, "line": nb["line"], "side": nb["side"],
             "lam": nb["lam"], "p": nb["p"], "fair_odds": nb["fair_odds"],
