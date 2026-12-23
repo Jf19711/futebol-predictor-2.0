@@ -1,0 +1,10 @@
+# Netlify: publica a pasta docs/ quando a app muda.
+# As atualizações de dados (3x por dia) não precisam de publicação: a app lê-as diretamente do GitHub.
+[build]
+  publish = "docs"
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify.toml docs ':(exclude)docs/data'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
