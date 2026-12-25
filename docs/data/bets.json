@@ -540,7 +540,7 @@
     "fair_odds": 2.479,
     "fav": "A",
     "odds": 2.31,
-    "p": 0.4035,
+    "p": 0.4034,
     "result": null
    },
    "country": "Itália 2",
@@ -553,7 +553,7 @@
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.32,
-   "p": 0.7028,
+   "p": 0.7027,
    "result": null,
    "score": null,
    "side": "O",
@@ -607,7 +607,7 @@
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.31,
-   "p": 0.7118,
+   "p": 0.7119,
    "result": null,
    "score": null,
    "side": "O",
@@ -645,10 +645,10 @@
   "401899475": {
    "away": "Ascoli",
    "combo": {
-    "fair_odds": 2.413,
+    "fair_odds": 2.414,
     "fav": "H",
-    "odds": 2.24,
-    "p": 0.4144,
+    "odds": 2.25,
+    "p": 0.4143,
     "result": null
    },
    "country": "Itália 2",
@@ -661,7 +661,7 @@
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.43,
-   "p": 0.6516,
+   "p": 0.6517,
    "result": null,
    "score": null,
    "side": "O",
@@ -699,7 +699,7 @@
   "401899477": {
    "away": "Empoli",
    "combo": {
-    "fair_odds": 2.279,
+    "fair_odds": 2.28,
     "fav": "H",
     "odds": 2.12,
     "p": 0.4387,
@@ -729,7 +729,7 @@
     "fair_odds": 2.735,
     "fav": "H",
     "odds": 2.54,
-    "p": 0.3656,
+    "p": 0.3657,
     "result": null
    },
    "country": "Itália 2",
@@ -769,7 +769,7 @@
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.38,
-   "p": 0.6741,
+   "p": 0.6742,
    "result": null,
    "score": null,
    "side": "O",
@@ -778,5 +778,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2026-12-25T18:42:36.217624Z"
+ "updated_at": "2026-12-25T23:58:11.368923Z"
 }
