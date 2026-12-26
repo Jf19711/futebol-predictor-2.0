@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 114.9,
-  "bets": 7,
+  "balance": 104.25,
+  "bets": 16,
   "curve": [
    {
     "balance": 104.3,
@@ -30,15 +30,51 @@
    {
     "balance": 114.9,
     "date": "2026-12-22"
+   },
+   {
+    "balance": 109.9,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 111.9,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 113.7,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 115.55,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 110.55,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 105.55,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 107.6,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 109.25,
+    "date": "2026-12-26"
+   },
+   {
+    "balance": 104.25,
+    "date": "2026-12-26"
    }
   ],
-  "hit_rate": 0.8571,
+  "hit_rate": 0.6875,
   "odds_factor": 0.93,
-  "profit": 14.9,
+  "profit": 4.25,
   "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
-  "wins": 6
+  "wins": 11
  },
  "bets": {
   "401878299": {
@@ -75,11 +111,11 @@
     "fav": "H",
     "odds": 2.26,
     "p": 0.4121,
-    "result": null
+    "result": 0
    },
    "country": "Escócia",
    "fair_odds": 1.462,
-   "goals": null,
+   "goals": 1,
    "home": "Falkirk",
    "id": "401878300",
    "kickoff": "2026-12-26T15:00:00",
@@ -88,8 +124,8 @@
    "line": 0.5,
    "odds": 1.36,
    "p": 0.684,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "0-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -102,11 +138,11 @@
     "fav": "H",
     "odds": 2.47,
     "p": 0.3772,
-    "result": null
+    "result": 1
    },
    "country": "Escócia",
    "fair_odds": 1.472,
-   "goals": null,
+   "goals": 2,
    "home": "Dundee",
    "id": "401878301",
    "kickoff": "2026-12-26T15:00:00",
@@ -115,8 +151,8 @@
    "line": 0.5,
    "odds": 1.37,
    "p": 0.6795,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "3-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -129,11 +165,11 @@
     "fav": "H",
     "odds": 2.55,
     "p": 0.3643,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra",
    "fair_odds": 1.424,
-   "goals": null,
+   "goals": 0,
    "home": "Tottenham Hotspur",
    "id": "401878731",
    "kickoff": "2026-12-26T15:00:00",
@@ -142,8 +178,8 @@
    "line": 0.5,
    "odds": 1.32,
    "p": 0.7024,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -156,11 +192,11 @@
     "fav": "H",
     "odds": 2.31,
     "p": 0.4024,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra",
    "fair_odds": 1.441,
-   "goals": null,
+   "goals": 0,
    "home": "Aston Villa",
    "id": "401878737",
    "kickoff": "2026-12-26T12:30:00",
@@ -169,8 +205,8 @@
    "line": 0.5,
    "odds": 1.34,
    "p": 0.6939,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "2-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -210,11 +246,11 @@
     "fav": "H",
     "odds": 1.83,
     "p": 0.5072,
-    "result": null
+    "result": 1
    },
    "country": "Bélgica",
    "fair_odds": 1.503,
-   "goals": null,
+   "goals": 2,
    "home": "Club Brugge",
    "id": "401878906",
    "kickoff": "2026-12-26T12:30:00",
@@ -223,8 +259,8 @@
    "line": 0.5,
    "odds": 1.4,
    "p": 0.6652,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -237,11 +273,11 @@
     "fav": "A",
     "odds": 1.89,
     "p": 0.4931,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra",
    "fair_odds": 1.462,
-   "goals": null,
+   "goals": 0,
    "home": "Ipswich Town",
    "id": "401879196",
    "kickoff": "2026-12-26T15:00:00",
@@ -250,8 +286,8 @@
    "line": 0.5,
    "odds": 1.36,
    "p": 0.684,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-0",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -292,11 +328,11 @@
     "fav": "H",
     "odds": 2.62,
     "p": 0.3548,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.511,
-   "goals": null,
+   "goals": 2,
    "home": "Stoke City",
    "id": "401879680",
    "kickoff": "2026-12-26T15:00:00",
@@ -305,8 +341,8 @@
    "line": 0.5,
    "odds": 1.41,
    "p": 0.6619,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -319,11 +355,11 @@
     "fav": "H",
     "odds": 2.53,
     "p": 0.3679,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.428,
-   "goals": null,
+   "goals": 1,
    "home": "Preston North End",
    "id": "401880070",
    "kickoff": "2026-12-26T15:00:00",
@@ -332,8 +368,8 @@
    "line": 0.5,
    "odds": 1.33,
    "p": 0.7005,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -346,11 +382,11 @@
     "fav": "A",
     "odds": 2.56,
     "p": 0.3638,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.446,
-   "goals": null,
+   "goals": 0,
    "home": "Blackburn Rovers",
    "id": "401880076",
    "kickoff": "2026-12-26T15:00:00",
@@ -359,8 +395,8 @@
    "line": 0.5,
    "odds": 1.34,
    "p": 0.6916,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-2",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -603,11 +639,11 @@
    "home": "Virtus Entella",
    "id": "401899470",
    "kickoff": "2026-12-27T14:00:00",
-   "lam": 1.213,
+   "lam": 1.214,
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.32,
-   "p": 0.7027,
+   "p": 0.7028,
    "result": null,
    "score": null,
    "side": "O",
@@ -688,7 +724,7 @@
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.47,
-   "p": 0.6327,
+   "p": 0.6329,
    "result": null,
    "score": null,
    "side": "O",
@@ -706,7 +742,7 @@
     "result": null
    },
    "country": "Itália 2",
-   "fair_odds": 1.535,
+   "fair_odds": 1.534,
    "goals": null,
    "home": "Cremonese",
    "id": "401899475",
@@ -738,11 +774,11 @@
    "home": "Cesena",
    "id": "401899476",
    "kickoff": "2026-12-27T16:15:00",
-   "lam": 1.208,
+   "lam": 1.209,
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.33,
-   "p": 0.7013,
+   "p": 0.7014,
    "result": null,
    "score": null,
    "side": "O",
@@ -832,5 +868,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2026-12-26T11:39:09.255031Z"
+ "updated_at": "2026-12-26T17:39:15.782454Z"
 }
