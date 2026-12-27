@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 99.25,
-  "bets": 17,
+  "balance": 93.35,
+  "bets": 25,
   "curve": [
    {
     "balance": 104.3,
@@ -70,15 +70,47 @@
    {
     "balance": 99.25,
     "date": "2026-12-26"
+   },
+   {
+    "balance": 100.8,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 95.8,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 97.4,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 92.4,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 94.55,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 89.55,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 91.45,
+    "date": "2026-12-27"
+   },
+   {
+    "balance": 93.35,
+    "date": "2026-12-27"
    }
   ],
-  "hit_rate": 0.6471,
+  "hit_rate": 0.64,
   "odds_factor": 0.93,
-  "profit": -0.75,
+  "profit": -6.65,
   "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
-  "wins": 11
+  "wins": 16
  },
  "bets": {
   "401878299": {
@@ -88,11 +120,11 @@
     "fav": "H",
     "odds": 1.87,
     "p": 0.4963,
-    "result": null
+    "result": 0
    },
    "country": "Escócia",
    "fair_odds": 1.48,
-   "goals": null,
+   "goals": 0,
    "home": "Heart of Midlothian",
    "id": "401878299",
    "kickoff": "2026-12-27T12:00:00",
@@ -101,8 +133,8 @@
    "line": 0.5,
    "odds": 1.38,
    "p": 0.6755,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -223,11 +255,11 @@
     "fav": "H",
     "odds": 2.24,
     "p": 0.4158,
-    "result": null
+    "result": 0
    },
    "country": "Bélgica",
    "fair_odds": 1.485,
-   "goals": null,
+   "goals": 1,
    "home": "Racing Genk",
    "id": "401878905",
    "kickoff": "2026-12-27T15:00:00",
@@ -236,8 +268,8 @@
    "line": 0.5,
    "odds": 1.38,
    "p": 0.6733,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "0-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -905,11 +937,11 @@
     "fav": "A",
     "odds": 2.31,
     "p": 0.4028,
-    "result": null
+    "result": 0
    },
    "country": "Itália 2",
    "fair_odds": 1.424,
-   "goals": null,
+   "goals": 1,
    "home": "Virtus Entella",
    "id": "401899470",
    "kickoff": "2026-12-27T14:00:00",
@@ -918,8 +950,8 @@
    "line": 0.5,
    "odds": 1.32,
    "p": 0.7021,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -928,23 +960,23 @@
   "401899472": {
    "away": "Hellas Verona",
    "combo": {
-    "fair_odds": 3.201,
+    "fair_odds": 3.191,
     "fav": "A",
-    "odds": 2.98,
-    "p": 0.3124,
+    "odds": 2.97,
+    "p": 0.3134,
     "result": null
    },
    "country": "Itália 2",
-   "fair_odds": 1.549,
+   "fair_odds": 1.547,
    "goals": null,
    "home": "Sampdoria",
    "id": "401899472",
    "kickoff": "2026-12-27T18:30:00",
-   "lam": 1.037,
+   "lam": 1.04,
    "league": "ita.2",
    "line": 0.5,
    "odds": 1.44,
-   "p": 0.6454,
+   "p": 0.6464,
    "result": null,
    "score": null,
    "side": "O",
@@ -959,11 +991,11 @@
     "fav": "H",
     "odds": 2.58,
     "p": 0.3598,
-    "result": null
+    "result": 1
    },
    "country": "Itália 2",
    "fair_odds": 1.406,
-   "goals": null,
+   "goals": 1,
    "home": "Modena",
    "id": "401899473",
    "kickoff": "2026-12-27T11:30:00",
@@ -972,8 +1004,8 @@
    "line": 0.5,
    "odds": 1.31,
    "p": 0.7111,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -986,11 +1018,11 @@
     "fav": "H",
     "odds": 2.36,
     "p": 0.3942,
-    "result": null
+    "result": 0
    },
    "country": "Itália 2",
    "fair_odds": 1.582,
-   "goals": null,
+   "goals": 0,
    "home": "Mantova",
    "id": "401899474",
    "kickoff": "2026-12-27T14:00:00",
@@ -999,8 +1031,8 @@
    "line": 0.5,
    "odds": 1.47,
    "p": 0.6322,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1013,11 +1045,11 @@
     "fav": "H",
     "odds": 2.25,
     "p": 0.4135,
-    "result": null
+    "result": 1
    },
    "country": "Itália 2",
    "fair_odds": 1.535,
-   "goals": null,
+   "goals": 1,
    "home": "Cremonese",
    "id": "401899475",
    "kickoff": "2026-12-27T14:00:00",
@@ -1026,8 +1058,8 @@
    "line": 0.5,
    "odds": 1.43,
    "p": 0.6516,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1067,11 +1099,11 @@
     "fav": "H",
     "odds": 2.12,
     "p": 0.4379,
-    "result": null
+    "result": 0
    },
    "country": "Itália 2",
    "fair_odds": 1.454,
-   "goals": null,
+   "goals": 0,
    "home": "Catanzaro",
    "id": "401899477",
    "kickoff": "2026-12-27T14:00:00",
@@ -1080,8 +1112,8 @@
    "line": 0.5,
    "odds": 1.35,
    "p": 0.6878,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1121,11 +1153,11 @@
     "fav": "H",
     "odds": 2.39,
     "p": 0.389,
-    "result": null
+    "result": 1
    },
    "country": "Itália 2",
    "fair_odds": 1.485,
-   "goals": null,
+   "goals": 1,
    "home": "Arezzo",
    "id": "401899479",
    "kickoff": "2026-12-27T14:00:00",
@@ -1134,13 +1166,13 @@
    "line": 0.5,
    "odds": 1.38,
    "p": 0.6736,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2026-12-27T11:45:57.848350Z"
+ "updated_at": "2026-12-27T18:02:17.570882Z"
 }
