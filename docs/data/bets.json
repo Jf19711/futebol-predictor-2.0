@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 90.6,
-  "bets": 30,
+  "balance": 81.05,
+  "bets": 39,
   "curve": [
    {
     "balance": 104.3,
@@ -122,21 +122,57 @@
    {
     "balance": 90.6,
     "date": "2026-12-29"
+   },
+   {
+    "balance": 93.5,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 88.5,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 90.2,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 92.55,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 94.5,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 96.05,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 91.05,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 86.05,
+    "date": "2026-12-29"
+   },
+   {
+    "balance": 81.05,
+    "date": "2026-12-29"
    }
   ],
-  "hit_rate": 0.6333,
+  "hit_rate": 0.6154,
   "odds_factor": 0.93,
-  "profit": -9.4,
+  "profit": -18.95,
   "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
-  "wins": 19
+  "wins": 24
  },
  "bets": {
   "401878292": {
    "away": "Dundee",
    "combo": {
-    "fair_odds": 2.098,
+    "fair_odds": 2.097,
     "fav": "H",
     "odds": 1.95,
     "p": 0.4768,
@@ -148,7 +184,7 @@
    "home": "Rangers",
    "id": "401878292",
    "kickoff": "2026-12-30T19:45:00",
-   "lam": 0.872,
+   "lam": 0.873,
    "league": "SC0",
    "line": 0.5,
    "odds": 1.6,
@@ -190,9 +226,9 @@
   "401878294": {
    "away": "St Mirren",
    "combo": {
-    "fair_odds": 2.576,
+    "fair_odds": 2.575,
     "fav": "H",
-    "odds": 2.4,
+    "odds": 2.39,
     "p": 0.3883,
     "result": null
    },
@@ -206,7 +242,7 @@
    "league": "SC0",
    "line": 0.5,
    "odds": 1.52,
-   "p": 0.6101,
+   "p": 0.6102,
    "result": null,
    "score": null,
    "side": "O",
@@ -233,7 +269,7 @@
    "league": "SC0",
    "line": 0.5,
    "odds": 1.44,
-   "p": 0.6476,
+   "p": 0.6477,
    "result": null,
    "score": null,
    "side": "O",
@@ -247,7 +283,7 @@
     "fair_odds": 2.83,
     "fav": "A",
     "odds": 2.63,
-    "p": 0.3533,
+    "p": 0.3534,
     "result": null
    },
    "country": "Escócia",
@@ -260,7 +296,7 @@
    "league": "SC0",
    "line": 0.5,
    "odds": 1.43,
-   "p": 0.6479,
+   "p": 0.648,
    "result": null,
    "score": null,
    "side": "O",
@@ -484,6 +520,33 @@
    "team": "A",
    "team_name": "Royal Charleroi SC"
   },
+  "401879182": {
+   "away": "Everton",
+   "combo": {
+    "fair_odds": 2.678,
+    "fav": "H",
+    "odds": 2.49,
+    "p": 0.3734,
+    "result": null
+   },
+   "country": "Inglaterra",
+   "fair_odds": 1.734,
+   "goals": null,
+   "home": "Leeds United",
+   "id": "401879182",
+   "kickoff": "2027-01-01T20:00:00",
+   "lam": 0.86,
+   "league": "E0",
+   "line": 0.5,
+   "odds": 1.61,
+   "p": 0.5767,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Everton"
+  },
   "401879186": {
    "away": "Brighton & Hove Albion",
    "combo": {
@@ -491,11 +554,11 @@
     "fav": "A",
     "odds": 2.57,
     "p": 0.3619,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra",
    "fair_odds": 1.695,
-   "goals": null,
+   "goals": 1,
    "home": "Tottenham Hotspur",
    "id": "401879186",
    "kickoff": "2026-12-29T19:30:00",
@@ -504,8 +567,8 @@
    "line": 0.5,
    "odds": 1.58,
    "p": 0.5899,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -517,7 +580,7 @@
     "fair_odds": 2.425,
     "fav": "H",
     "odds": 2.26,
-    "p": 0.4123,
+    "p": 0.4124,
     "result": null
    },
    "country": "Inglaterra",
@@ -572,11 +635,11 @@
     "fav": "A",
     "odds": 2.09,
     "p": 0.4442,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra",
    "fair_odds": 1.509,
-   "goals": null,
+   "goals": 0,
    "home": "Everton",
    "id": "401879192",
    "kickoff": "2026-12-29T20:15:00",
@@ -585,8 +648,8 @@
    "line": 0.5,
    "odds": 1.4,
    "p": 0.6626,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-0",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -647,6 +710,195 @@
    "team": "A",
    "team_name": "Aston Villa"
   },
+  "401879657": {
+   "away": "Charlton Athletic",
+   "combo": {
+    "fair_odds": 2.594,
+    "fav": "H",
+    "odds": 2.41,
+    "p": 0.3856,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.665,
+   "goals": null,
+   "home": "Swansea City",
+   "id": "401879657",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 0.918,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.55,
+   "p": 0.6006,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Charlton Athletic"
+  },
+  "401879659": {
+   "away": "Lincoln City",
+   "combo": {
+    "fair_odds": 2.238,
+    "fav": "H",
+    "odds": 2.08,
+    "p": 0.4469,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.681,
+   "goals": null,
+   "home": "Norwich City",
+   "id": "401879659",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 0.903,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.56,
+   "p": 0.5947,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Lincoln City"
+  },
+  "401879660": {
+   "away": "Wolverhampton Wanderers",
+   "combo": {
+    "fair_odds": 2.614,
+    "fav": "A",
+    "odds": 2.43,
+    "p": 0.3826,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.384,
+   "goals": null,
+   "home": "Millwall",
+   "id": "401879660",
+   "kickoff": "2027-01-01T12:30:00",
+   "lam": 1.282,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.29,
+   "p": 0.7224,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "H",
+   "team_name": "Millwall"
+  },
+  "401879661": {
+   "away": "Preston North End",
+   "combo": {
+    "fair_odds": 2.399,
+    "fav": "H",
+    "odds": 2.23,
+    "p": 0.4168,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.802,
+   "goals": null,
+   "home": "Middlesbrough",
+   "id": "401879661",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 0.81,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.68,
+   "p": 0.555,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Preston North End"
+  },
+  "401879662": {
+   "away": "Blackburn Rovers",
+   "combo": {
+    "fair_odds": 2.72,
+    "fav": "H",
+    "odds": 2.53,
+    "p": 0.3677,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.503,
+   "goals": null,
+   "home": "Derby County",
+   "id": "401879662",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 1.094,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.4,
+   "p": 0.6652,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Blackburn Rovers"
+  },
+  "401879664": {
+   "away": "West Ham United",
+   "combo": {
+    "fair_odds": 2.239,
+    "fav": "A",
+    "odds": 2.08,
+    "p": 0.4466,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.484,
+   "goals": null,
+   "home": "Bristol City",
+   "id": "401879664",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 1.121,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.38,
+   "p": 0.674,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "H",
+   "team_name": "Bristol City"
+  },
+  "401879665": {
+   "away": "Portsmouth",
+   "combo": {
+    "fair_odds": 2.624,
+    "fav": "H",
+    "odds": 2.44,
+    "p": 0.3811,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.662,
+   "goals": null,
+   "home": "Birmingham City",
+   "id": "401879665",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 0.921,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.55,
+   "p": 0.6018,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Portsmouth"
+  },
   "401879666": {
    "away": "Blackburn Rovers",
    "combo": {
@@ -681,11 +933,11 @@
     "fav": "A",
     "odds": 2.13,
     "p": 0.4359,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.498,
-   "goals": null,
+   "goals": 0,
    "home": "Watford",
    "id": "401879668",
    "kickoff": "2026-12-29T19:45:00",
@@ -694,8 +946,8 @@
    "line": 0.5,
    "odds": 1.39,
    "p": 0.6677,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-0",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -708,11 +960,11 @@
     "fav": "H",
     "odds": 2.21,
     "p": 0.4215,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.445,
-   "goals": null,
+   "goals": 2,
    "home": "Swansea City",
    "id": "401879669",
    "kickoff": "2026-12-29T19:45:00",
@@ -721,8 +973,8 @@
    "line": 0.5,
    "odds": 1.34,
    "p": 0.6921,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -735,11 +987,11 @@
     "fav": "H",
     "odds": 2.47,
     "p": 0.3761,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.58,
-   "goals": null,
+   "goals": 2,
    "home": "Millwall",
    "id": "401879672",
    "kickoff": "2026-12-29T19:45:00",
@@ -748,8 +1000,8 @@
    "line": 0.5,
    "odds": 1.47,
    "p": 0.633,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "4-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -762,11 +1014,11 @@
     "fav": "H",
     "odds": 1.87,
     "p": 0.4978,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.494,
-   "goals": null,
+   "goals": 2,
    "home": "Middlesbrough",
    "id": "401879673",
    "kickoff": "2026-12-29T19:45:00",
@@ -775,8 +1027,8 @@
    "line": 0.5,
    "odds": 1.39,
    "p": 0.6695,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "3-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -789,11 +1041,11 @@
     "fav": "A",
     "odds": 2.43,
     "p": 0.3823,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.405,
-   "goals": null,
+   "goals": 2,
    "home": "Derby County",
    "id": "401879674",
    "kickoff": "2026-12-29T19:45:00",
@@ -802,8 +1054,8 @@
    "line": 0.5,
    "odds": 1.31,
    "p": 0.7116,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-2",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -816,11 +1068,11 @@
     "fav": "H",
     "odds": 2.14,
     "p": 0.4349,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.414,
-   "goals": null,
+   "goals": 0,
    "home": "Burnley",
    "id": "401879675",
    "kickoff": "2026-12-29T19:45:00",
@@ -829,8 +1081,8 @@
    "line": 0.5,
    "odds": 1.32,
    "p": 0.7074,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -843,11 +1095,11 @@
     "fav": "A",
     "odds": 2.59,
     "p": 0.3597,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.493,
-   "goals": null,
+   "goals": 0,
    "home": "Bristol City",
    "id": "401879676",
    "kickoff": "2026-12-29T19:45:00",
@@ -856,8 +1108,8 @@
    "line": 0.5,
    "odds": 1.39,
    "p": 0.6697,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-3",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -943,6 +1195,60 @@
    "stake": 5.0,
    "team": "H",
    "team_name": "Blackburn Rovers"
+  },
+  "401880563": {
+   "away": "Stoke City",
+   "combo": {
+    "fair_odds": 2.981,
+    "fav": "H",
+    "odds": 2.77,
+    "p": 0.3354,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.711,
+   "goals": null,
+   "home": "West Bromwich Albion",
+   "id": "401880563",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 0.878,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.59,
+   "p": 0.5844,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Stoke City"
+  },
+  "401880564": {
+   "away": "Bolton Wanderers",
+   "combo": {
+    "fair_odds": 2.148,
+    "fav": "H",
+    "odds": 2.0,
+    "p": 0.4655,
+    "result": null
+   },
+   "country": "Inglaterra 2",
+   "fair_odds": 1.391,
+   "goals": null,
+   "home": "Wrexham",
+   "id": "401880564",
+   "kickoff": "2027-01-01T15:00:00",
+   "lam": 1.269,
+   "league": "E1",
+   "line": 0.5,
+   "odds": 1.29,
+   "p": 0.7189,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Bolton Wanderers"
   },
   "401882765": {
    "away": "Real Betis",
@@ -1410,5 +1716,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2026-12-29T21:11:19.534438Z"
+ "updated_at": "2026-12-30T02:40:32.879503Z"
 }
