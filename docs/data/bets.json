@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 81.05,
-  "bets": 39,
+  "balance": 75.75,
+  "bets": 47,
   "curve": [
    {
     "balance": 104.3,
@@ -158,17 +158,211 @@
    {
     "balance": 81.05,
     "date": "2026-12-29"
+   },
+   {
+    "balance": 83.05,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 85.0,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 80.0,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 75.0,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 76.4,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 71.4,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 73.6,
+    "date": "2026-12-30"
+   },
+   {
+    "balance": 75.75,
+    "date": "2026-12-30"
    }
   ],
-  "hit_rate": 0.6154,
+  "hit_rate": 0.617,
   "odds_factor": 0.93,
-  "profit": -18.95,
+  "profit": -24.25,
   "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
-  "wins": 24
+  "wins": 29
  },
  "bets": {
+  "401876363": {
+   "away": "Nice",
+   "combo": {
+    "fair_odds": 2.142,
+    "fav": "H",
+    "odds": 1.99,
+    "p": 0.4669,
+    "result": null
+   },
+   "country": "França",
+   "fair_odds": 1.421,
+   "goals": null,
+   "home": "AS Monaco",
+   "id": "401876363",
+   "kickoff": "2027-01-02T20:00:00",
+   "lam": 1.217,
+   "league": "F1",
+   "line": 0.5,
+   "odds": 1.32,
+   "p": 0.7039,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Nice"
+  },
+  "401876656": {
+   "away": "Red Star FC 93",
+   "combo": {
+    "fair_odds": 2.349,
+    "fav": "H",
+    "odds": 2.18,
+    "p": 0.4257,
+    "result": null
+   },
+   "country": "França 2",
+   "fair_odds": 1.406,
+   "goals": null,
+   "home": "Rodez Aveyron",
+   "id": "401876656",
+   "kickoff": "2027-01-02T18:00:00",
+   "lam": 1.242,
+   "league": "fra.2",
+   "line": 0.5,
+   "odds": 1.31,
+   "p": 0.7112,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Red Star FC 93"
+  },
+  "401876662": {
+   "away": "Nantes",
+   "combo": {
+    "fair_odds": 2.716,
+    "fav": "A",
+    "odds": 2.53,
+    "p": 0.3682,
+    "result": null
+   },
+   "country": "França 2",
+   "fair_odds": 1.38,
+   "goals": null,
+   "home": "Dijon FCO",
+   "id": "401876662",
+   "kickoff": "2027-01-02T18:00:00",
+   "lam": 1.289,
+   "league": "fra.2",
+   "line": 0.5,
+   "odds": 1.28,
+   "p": 0.7244,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "H",
+   "team_name": "Dijon FCO"
+  },
+  "401876663": {
+   "away": "Pau",
+   "combo": {
+    "fair_odds": 2.36,
+    "fav": "H",
+    "odds": 2.19,
+    "p": 0.4238,
+    "result": null
+   },
+   "country": "França 2",
+   "fair_odds": 1.398,
+   "goals": null,
+   "home": "Clermont Foot",
+   "id": "401876663",
+   "kickoff": "2027-01-02T18:00:00",
+   "lam": 1.256,
+   "league": "fra.2",
+   "line": 0.5,
+   "odds": 1.3,
+   "p": 0.7152,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Pau"
+  },
+  "401878287": {
+   "away": "St Johnstone",
+   "combo": {
+    "fair_odds": 2.172,
+    "fav": "H",
+    "odds": 2.02,
+    "p": 0.4603,
+    "result": null
+   },
+   "country": "Escócia",
+   "fair_odds": 1.395,
+   "goals": null,
+   "home": "Motherwell",
+   "id": "401878287",
+   "kickoff": "2027-01-02T15:00:00",
+   "lam": 1.261,
+   "league": "SC0",
+   "line": 0.5,
+   "odds": 1.3,
+   "p": 0.7168,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "St Johnstone"
+  },
+  "401878289": {
+   "away": "Hibernian",
+   "combo": {
+    "fair_odds": 2.829,
+    "fav": "H",
+    "odds": 2.63,
+    "p": 0.3534,
+    "result": null
+   },
+   "country": "Escócia",
+   "fair_odds": 1.47,
+   "goals": null,
+   "home": "Falkirk",
+   "id": "401878289",
+   "kickoff": "2027-01-02T15:00:00",
+   "lam": 1.14,
+   "league": "SC0",
+   "line": 0.5,
+   "odds": 1.37,
+   "p": 0.6801,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Hibernian"
+  },
   "401878292": {
    "away": "Dundee",
    "combo": {
@@ -176,11 +370,11 @@
     "fav": "H",
     "odds": 1.95,
     "p": 0.4768,
-    "result": null
+    "result": 0
    },
    "country": "Escócia",
    "fair_odds": 1.718,
-   "goals": null,
+   "goals": 0,
    "home": "Rangers",
    "id": "401878292",
    "kickoff": "2026-12-30T19:45:00",
@@ -189,8 +383,8 @@
    "line": 0.5,
    "odds": 1.6,
    "p": 0.5821,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "3-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -203,11 +397,11 @@
     "fav": "A",
     "odds": 2.24,
     "p": 0.4148,
-    "result": null
+    "result": 0
    },
    "country": "Escócia",
    "fair_odds": 1.376,
-   "goals": null,
+   "goals": 2,
    "home": "Kilmarnock",
    "id": "401878293",
    "kickoff": "2026-12-30T19:45:00",
@@ -216,8 +410,8 @@
    "line": 0.5,
    "odds": 1.28,
    "p": 0.7269,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-1",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -230,11 +424,11 @@
     "fav": "H",
     "odds": 2.39,
     "p": 0.3883,
-    "result": null
+    "result": 0
    },
    "country": "Escócia",
    "fair_odds": 1.639,
-   "goals": null,
+   "goals": 0,
    "home": "Hibernian",
    "id": "401878294",
    "kickoff": "2026-12-30T19:45:00",
@@ -243,8 +437,8 @@
    "line": 0.5,
    "odds": 1.52,
    "p": 0.6102,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -257,11 +451,11 @@
     "fav": "A",
     "odds": 2.02,
     "p": 0.4612,
-    "result": null
+    "result": 1
    },
    "country": "Escócia",
    "fair_odds": 1.544,
-   "goals": null,
+   "goals": 1,
    "home": "Dundee United",
    "id": "401878295",
    "kickoff": "2026-12-30T19:45:00",
@@ -270,8 +464,8 @@
    "line": 0.5,
    "odds": 1.44,
    "p": 0.6477,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-2",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -284,11 +478,11 @@
     "fav": "A",
     "odds": 2.63,
     "p": 0.3534,
-    "result": null
+    "result": 1
    },
    "country": "Escócia",
    "fair_odds": 1.543,
-   "goals": null,
+   "goals": 1,
    "home": "Aberdeen",
    "id": "401878296",
    "kickoff": "2026-12-30T19:45:00",
@@ -297,8 +491,8 @@
    "line": 0.5,
    "odds": 1.43,
    "p": 0.648,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -392,11 +586,11 @@
     "fav": "A",
     "odds": 1.94,
     "p": 0.4806,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra",
    "fair_odds": 1.506,
-   "goals": null,
+   "goals": 1,
    "home": "Coventry City",
    "id": "401878730",
    "kickoff": "2026-12-30T19:30:00",
@@ -405,8 +599,8 @@
    "line": 0.5,
    "odds": 1.4,
    "p": 0.6641,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-3",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -526,7 +720,7 @@
     "fair_odds": 2.678,
     "fav": "H",
     "odds": 2.49,
-    "p": 0.3734,
+    "p": 0.3735,
     "result": null
    },
    "country": "Inglaterra",
@@ -581,11 +775,11 @@
     "fav": "H",
     "odds": 2.26,
     "p": 0.4124,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra",
    "fair_odds": 1.492,
-   "goals": null,
+   "goals": 2,
    "home": "Newcastle United",
    "id": "401879187",
    "kickoff": "2026-12-30T19:30:00",
@@ -594,8 +788,8 @@
    "line": 0.5,
    "odds": 1.39,
    "p": 0.6701,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-2",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -608,11 +802,11 @@
     "fav": "H",
     "odds": 2.1,
     "p": 0.4429,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra",
    "fair_odds": 1.46,
-   "goals": null,
+   "goals": 0,
    "home": "Manchester United",
    "id": "401879188",
    "kickoff": "2026-12-30T19:30:00",
@@ -621,8 +815,8 @@
    "line": 0.5,
    "odds": 1.36,
    "p": 0.6847,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "2-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -756,7 +950,7 @@
    "league": "E1",
    "line": 0.5,
    "odds": 1.56,
-   "p": 0.5947,
+   "p": 0.5948,
    "result": null,
    "score": null,
    "side": "O",
@@ -864,7 +1058,7 @@
    "league": "E1",
    "line": 0.5,
    "odds": 1.38,
-   "p": 0.674,
+   "p": 0.6741,
    "result": null,
    "score": null,
    "side": "O",
@@ -882,7 +1076,7 @@
     "result": null
    },
    "country": "Inglaterra 2",
-   "fair_odds": 1.662,
+   "fair_odds": 1.661,
    "goals": null,
    "home": "Birmingham City",
    "id": "401879665",
@@ -890,8 +1084,8 @@
    "lam": 0.921,
    "league": "E1",
    "line": 0.5,
-   "odds": 1.55,
-   "p": 0.6018,
+   "odds": 1.54,
+   "p": 0.6019,
    "result": null,
    "score": null,
    "side": "O",
@@ -1202,7 +1396,7 @@
     "fair_odds": 2.981,
     "fav": "H",
     "odds": 2.77,
-    "p": 0.3354,
+    "p": 0.3355,
     "result": null
    },
    "country": "Inglaterra 2",
@@ -1215,7 +1409,7 @@
    "league": "E1",
    "line": 0.5,
    "odds": 1.59,
-   "p": 0.5844,
+   "p": 0.5845,
    "result": null,
    "score": null,
    "side": "O",
@@ -1226,10 +1420,10 @@
   "401880564": {
    "away": "Bolton Wanderers",
    "combo": {
-    "fair_odds": 2.148,
+    "fair_odds": 2.149,
     "fav": "H",
     "odds": 2.0,
-    "p": 0.4655,
+    "p": 0.4654,
     "result": null
    },
    "country": "Inglaterra 2",
@@ -1249,6 +1443,114 @@
    "stake": 5.0,
    "team": "A",
    "team_name": "Bolton Wanderers"
+  },
+  "401882284": {
+   "away": "Burgos",
+   "combo": {
+    "fair_odds": 2.995,
+    "fav": "A",
+    "odds": 2.79,
+    "p": 0.3339,
+    "result": null
+   },
+   "country": "Espanha 2",
+   "fair_odds": 1.466,
+   "goals": null,
+   "home": "Real Valladolid",
+   "id": "401882284",
+   "kickoff": "2027-01-02T17:30:00",
+   "lam": 1.146,
+   "league": "esp.2",
+   "line": 0.5,
+   "odds": 1.36,
+   "p": 0.682,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "H",
+   "team_name": "Real Valladolid"
+  },
+  "401882748": {
+   "away": "Osasuna",
+   "combo": {
+    "fair_odds": 2.054,
+    "fav": "H",
+    "odds": 1.91,
+    "p": 0.4869,
+    "result": null
+   },
+   "country": "Espanha",
+   "fair_odds": 1.403,
+   "goals": null,
+   "home": "Real Sociedad",
+   "id": "401882748",
+   "kickoff": "2027-01-02T17:30:00",
+   "lam": 1.248,
+   "league": "SP1",
+   "line": 0.5,
+   "odds": 1.3,
+   "p": 0.7129,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Osasuna"
+  },
+  "401882750": {
+   "away": "Atlético Madrid",
+   "combo": {
+    "fair_odds": 2.289,
+    "fav": "A",
+    "odds": 2.13,
+    "p": 0.4368,
+    "result": null
+   },
+   "country": "Espanha",
+   "fair_odds": 1.459,
+   "goals": null,
+   "home": "Rayo Vallecano",
+   "id": "401882750",
+   "kickoff": "2027-01-02T13:00:00",
+   "lam": 1.156,
+   "league": "SP1",
+   "line": 0.5,
+   "odds": 1.36,
+   "p": 0.6853,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "H",
+   "team_name": "Rayo Vallecano"
+  },
+  "401882753": {
+   "away": "Valencia",
+   "combo": {
+    "fair_odds": 2.557,
+    "fav": "H",
+    "odds": 2.38,
+    "p": 0.3912,
+    "result": null
+   },
+   "country": "Espanha",
+   "fair_odds": 1.423,
+   "goals": null,
+   "home": "Levante",
+   "id": "401882753",
+   "kickoff": "2027-01-02T15:15:00",
+   "lam": 1.213,
+   "league": "SP1",
+   "line": 0.5,
+   "odds": 1.32,
+   "p": 0.7026,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Valencia"
   },
   "401882765": {
    "away": "Real Betis",
@@ -1716,5 +2018,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2026-12-30T20:46:24.580196Z"
+ "updated_at": "2026-12-31T02:38:31.706813Z"
 }
