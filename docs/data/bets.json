@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 75.75,
-  "bets": 47,
+  "balance": 74.2,
+  "bets": 56,
   "curve": [
    {
     "balance": 104.3,
@@ -190,15 +190,51 @@
    {
     "balance": 75.75,
     "date": "2026-12-30"
+   },
+   {
+    "balance": 77.2,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 79.95,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 74.95,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 77.65,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 79.55,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 81.85,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 84.2,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 79.2,
+    "date": "2027-01-01"
+   },
+   {
+    "balance": 74.2,
+    "date": "2027-01-01"
    }
   ],
-  "hit_rate": 0.617,
+  "hit_rate": 0.625,
   "odds_factor": 0.93,
-  "profit": -24.25,
+  "profit": -25.8,
   "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
-  "wins": 29
+  "wins": 35
  },
  "bets": {
   "401874770": {
@@ -393,10 +429,10 @@
   "401876656": {
    "away": "Red Star FC 93",
    "combo": {
-    "fair_odds": 2.349,
+    "fair_odds": 2.356,
     "fav": "H",
-    "odds": 2.18,
-    "p": 0.4256,
+    "odds": 2.19,
+    "p": 0.4245,
     "result": null
    },
    "country": "França 2",
@@ -409,7 +445,7 @@
    "league": "fra.2",
    "line": 0.5,
    "odds": 1.31,
-   "p": 0.7111,
+   "p": 0.7112,
    "result": null,
    "score": null,
    "side": "O",
@@ -420,10 +456,10 @@
   "401876662": {
    "away": "Nantes",
    "combo": {
-    "fair_odds": 2.717,
+    "fair_odds": 2.726,
     "fav": "A",
-    "odds": 2.53,
-    "p": 0.3681,
+    "odds": 2.54,
+    "p": 0.3669,
     "result": null
    },
    "country": "França 2",
@@ -436,7 +472,7 @@
    "league": "fra.2",
    "line": 0.5,
    "odds": 1.28,
-   "p": 0.7244,
+   "p": 0.7245,
    "result": null,
    "score": null,
    "side": "O",
@@ -447,10 +483,10 @@
   "401876663": {
    "away": "Pau",
    "combo": {
-    "fair_odds": 2.36,
+    "fair_odds": 2.366,
     "fav": "H",
-    "odds": 2.19,
-    "p": 0.4237,
+    "odds": 2.2,
+    "p": 0.4226,
     "result": null
    },
    "country": "França 2",
@@ -1100,11 +1136,11 @@
     "fav": "H",
     "odds": 2.45,
     "p": 0.3791,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.664,
-   "goals": null,
+   "goals": 1,
    "home": "Swansea City",
    "id": "401879657",
    "kickoff": "2027-01-01T15:00:00",
@@ -1113,8 +1149,8 @@
    "line": 0.5,
    "odds": 1.55,
    "p": 0.6009,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "3-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1127,11 +1163,11 @@
     "fav": "H",
     "odds": 2.19,
     "p": 0.4249,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.743,
-   "goals": null,
+   "goals": 0,
    "home": "Norwich City",
    "id": "401879659",
    "kickoff": "2027-01-01T15:00:00",
@@ -1140,8 +1176,8 @@
    "line": 0.5,
    "odds": 1.62,
    "p": 0.5736,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "3-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1154,11 +1190,11 @@
     "fav": "A",
     "odds": 2.47,
     "p": 0.3767,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.392,
-   "goals": null,
+   "goals": 2,
    "home": "Millwall",
    "id": "401879660",
    "kickoff": "2027-01-01T12:30:00",
@@ -1167,8 +1203,8 @@
    "line": 0.5,
    "odds": 1.29,
    "p": 0.7184,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-0",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -1181,11 +1217,11 @@
     "fav": "H",
     "odds": 2.14,
     "p": 0.4345,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.656,
-   "goals": null,
+   "goals": 1,
    "home": "Middlesbrough",
    "id": "401879661",
    "kickoff": "2027-01-01T15:00:00",
@@ -1194,8 +1230,8 @@
    "line": 0.5,
    "odds": 1.54,
    "p": 0.6038,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "7-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1208,11 +1244,11 @@
     "fav": "H",
     "odds": 2.58,
     "p": 0.3609,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.488,
-   "goals": null,
+   "goals": 1,
    "home": "Derby County",
    "id": "401879662",
    "kickoff": "2027-01-01T15:00:00",
@@ -1221,8 +1257,8 @@
    "line": 0.5,
    "odds": 1.38,
    "p": 0.6719,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1235,11 +1271,11 @@
     "fav": "A",
     "odds": 2.07,
     "p": 0.449,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.568,
-   "goals": null,
+   "goals": 1,
    "home": "Bristol City",
    "id": "401879664",
    "kickoff": "2027-01-01T15:00:00",
@@ -1248,8 +1284,8 @@
    "line": 0.5,
    "odds": 1.46,
    "p": 0.6376,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "1-2",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -1262,11 +1298,11 @@
     "fav": "H",
     "odds": 2.32,
     "p": 0.4011,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.582,
-   "goals": null,
+   "goals": 1,
    "home": "Birmingham City",
    "id": "401879665",
    "kickoff": "2027-01-01T15:00:00",
@@ -1275,8 +1311,8 @@
    "line": 0.5,
    "odds": 1.47,
    "p": 0.6319,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "2-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1586,11 +1622,11 @@
     "fav": "A",
     "odds": 2.36,
     "p": 0.3947,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.387,
-   "goals": null,
+   "goals": 0,
    "home": "Watford",
    "id": "401880562",
    "kickoff": "2027-01-01T15:00:00",
@@ -1599,8 +1635,8 @@
    "line": 0.5,
    "odds": 1.29,
    "p": 0.7211,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "0-1",
    "side": "O",
    "stake": 5.0,
    "team": "H",
@@ -1613,11 +1649,11 @@
     "fav": "H",
     "odds": 2.78,
     "p": 0.3341,
-    "result": null
+    "result": 0
    },
    "country": "Inglaterra 2",
    "fair_odds": 1.562,
-   "goals": null,
+   "goals": 0,
    "home": "West Bromwich Albion",
    "id": "401880563",
    "kickoff": "2027-01-01T15:00:00",
@@ -1626,8 +1662,8 @@
    "line": 0.5,
    "odds": 1.45,
    "p": 0.6401,
-   "result": null,
-   "score": null,
+   "result": 0,
+   "score": "1-0",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1636,10 +1672,10 @@
   "401882284": {
    "away": "Burgos",
    "combo": {
-    "fair_odds": 2.995,
+    "fair_odds": 3.006,
     "fav": "A",
-    "odds": 2.79,
-    "p": 0.3339,
+    "odds": 2.8,
+    "p": 0.3326,
     "result": null
    },
    "country": "Espanha 2",
@@ -2288,5 +2324,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2027-01-01T13:37:35.393929Z"
+ "updated_at": "2027-01-01T21:19:32.367232Z"
 }
