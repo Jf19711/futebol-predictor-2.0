@@ -396,7 +396,7 @@
     "fair_odds": 2.349,
     "fav": "H",
     "odds": 2.18,
-    "p": 0.4257,
+    "p": 0.4256,
     "result": null
    },
    "country": "França 2",
@@ -409,7 +409,7 @@
    "league": "fra.2",
    "line": 0.5,
    "odds": 1.31,
-   "p": 0.7112,
+   "p": 0.7111,
    "result": null,
    "score": null,
    "side": "O",
@@ -420,7 +420,7 @@
   "401876662": {
    "away": "Nantes",
    "combo": {
-    "fair_odds": 2.716,
+    "fair_odds": 2.717,
     "fav": "A",
     "odds": 2.53,
     "p": 0.3681,
@@ -450,7 +450,7 @@
     "fair_odds": 2.36,
     "fav": "H",
     "odds": 2.19,
-    "p": 0.4238,
+    "p": 0.4237,
     "result": null
    },
    "country": "França 2",
@@ -463,7 +463,7 @@
    "league": "fra.2",
    "line": 0.5,
    "odds": 1.3,
-   "p": 0.7152,
+   "p": 0.7151,
    "result": null,
    "score": null,
    "side": "O",
@@ -2288,5 +2288,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2027-01-01T02:43:08.523473Z"
+ "updated_at": "2027-01-01T13:37:35.393929Z"
 }
