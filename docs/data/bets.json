@@ -1,7 +1,7 @@
 {
  "bank": {
-  "balance": 74.2,
-  "bets": 56,
+  "balance": 77.5,
+  "bets": 57,
   "curve": [
    {
     "balance": 104.3,
@@ -226,15 +226,19 @@
    {
     "balance": 74.2,
     "date": "2027-01-01"
+   },
+   {
+    "balance": 77.5,
+    "date": "2027-01-01"
    }
   ],
-  "hit_rate": 0.625,
+  "hit_rate": 0.6316,
   "odds_factor": 0.93,
-  "profit": -25.8,
+  "profit": -22.5,
   "stake": 5.0,
   "start": 100.0,
   "start_date": "2026-12-21",
-  "wins": 35
+  "wins": 36
  },
  "bets": {
   "401874770": {
@@ -267,10 +271,10 @@
   "401874793": {
    "away": "Sassuolo",
    "combo": {
-    "fair_odds": 1.696,
+    "fair_odds": 1.697,
     "fav": "H",
     "odds": 1.58,
-    "p": 0.5895,
+    "p": 0.5894,
     "result": null
    },
    "country": "Itália",
@@ -310,7 +314,7 @@
    "league": "I1",
    "line": 0.5,
    "odds": 1.39,
-   "p": 0.667,
+   "p": 0.6671,
    "result": null,
    "score": null,
    "side": "O",
@@ -321,7 +325,7 @@
   "401876359": {
    "away": "Paris Saint-Germain",
    "combo": {
-    "fair_odds": 2.277,
+    "fair_odds": 2.278,
     "fav": "A",
     "odds": 2.12,
     "p": 0.4391,
@@ -337,7 +341,7 @@
    "league": "F1",
    "line": 0.5,
    "odds": 1.28,
-   "p": 0.7268,
+   "p": 0.7269,
    "result": null,
    "score": null,
    "side": "O",
@@ -351,7 +355,7 @@
     "fair_odds": 2.142,
     "fav": "H",
     "odds": 1.99,
-    "p": 0.4669,
+    "p": 0.4668,
     "result": null
    },
    "country": "França",
@@ -391,7 +395,7 @@
    "league": "F1",
    "line": 0.5,
    "odds": 1.43,
-   "p": 0.6511,
+   "p": 0.6512,
    "result": null,
    "score": null,
    "side": "O",
@@ -418,7 +422,7 @@
    "league": "F1",
    "line": 0.5,
    "odds": 1.33,
-   "p": 0.6996,
+   "p": 0.6997,
    "result": null,
    "score": null,
    "side": "O",
@@ -452,6 +456,60 @@
    "stake": 5.0,
    "team": "A",
    "team_name": "Red Star FC 93"
+  },
+  "401876657": {
+   "away": "Stade Laval",
+   "combo": {
+    "fair_odds": 2.545,
+    "fav": "H",
+    "odds": 2.37,
+    "p": 0.393,
+    "result": null
+   },
+   "country": "França 2",
+   "fair_odds": 1.811,
+   "goals": null,
+   "home": "Stade de Reims",
+   "id": "401876657",
+   "kickoff": "2027-01-04T19:45:00",
+   "lam": 0.803,
+   "league": "fra.2",
+   "line": 0.5,
+   "odds": 1.68,
+   "p": 0.5521,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Stade Laval"
+  },
+  "401876659": {
+   "away": "AS Nancy Lorraine",
+   "combo": {
+    "fair_odds": 2.564,
+    "fav": "H",
+    "odds": 2.38,
+    "p": 0.3901,
+    "result": null
+   },
+   "country": "França 2",
+   "fair_odds": 1.473,
+   "goals": null,
+   "home": "Metz",
+   "id": "401876659",
+   "kickoff": "2027-01-04T19:45:00",
+   "lam": 1.136,
+   "league": "fra.2",
+   "line": 0.5,
+   "odds": 1.37,
+   "p": 0.6789,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "AS Nancy Lorraine"
   },
   "401876662": {
    "away": "Nantes",
@@ -567,7 +625,7 @@
     "fair_odds": 2.813,
     "fav": "H",
     "odds": 2.62,
-    "p": 0.3555,
+    "p": 0.3556,
     "result": null
    },
    "country": "Escócia",
@@ -946,11 +1004,11 @@
     "fav": "H",
     "odds": 2.47,
     "p": 0.3763,
-    "result": null
+    "result": 1
    },
    "country": "Inglaterra",
    "fair_odds": 1.784,
-   "goals": null,
+   "goals": 1,
    "home": "Leeds United",
    "id": "401879182",
    "kickoff": "2027-01-01T20:00:00",
@@ -959,8 +1017,8 @@
    "line": 0.5,
    "odds": 1.66,
    "p": 0.5604,
-   "result": null,
-   "score": null,
+   "result": 1,
+   "score": "3-1",
    "side": "O",
    "stake": 5.0,
    "team": "A",
@@ -1672,7 +1730,7 @@
   "401882284": {
    "away": "Burgos",
    "combo": {
-    "fair_odds": 3.006,
+    "fair_odds": 3.007,
     "fav": "A",
     "odds": 2.8,
     "p": 0.3326,
@@ -1715,7 +1773,7 @@
    "league": "SP1",
    "line": 0.5,
    "odds": 1.35,
-   "p": 0.6903,
+   "p": 0.6904,
    "result": null,
    "score": null,
    "side": "O",
@@ -1769,7 +1827,7 @@
    "league": "SP1",
    "line": 0.5,
    "odds": 1.36,
-   "p": 0.6853,
+   "p": 0.6854,
    "result": null,
    "score": null,
    "side": "O",
@@ -1780,7 +1838,7 @@
   "401882752": {
    "away": "Elche",
    "combo": {
-    "fair_odds": 2.3,
+    "fair_odds": 2.301,
     "fav": "A",
     "odds": 2.14,
     "p": 0.4347,
@@ -1831,6 +1889,33 @@
    "team": "A",
    "team_name": "Valencia"
   },
+  "401882756": {
+   "away": "Alavés",
+   "combo": {
+    "fair_odds": 2.17,
+    "fav": "H",
+    "odds": 2.02,
+    "p": 0.4607,
+    "result": null
+   },
+   "country": "Espanha",
+   "fair_odds": 1.418,
+   "goals": null,
+   "home": "Real Betis",
+   "id": "401882756",
+   "kickoff": "2027-01-04T20:00:00",
+   "lam": 1.222,
+   "league": "SP1",
+   "line": 0.5,
+   "odds": 1.32,
+   "p": 0.7053,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Alavés"
+  },
   "401882765": {
    "away": "Real Betis",
    "combo": {
@@ -1858,6 +1943,60 @@
    "stake": 5.0,
    "team": "A",
    "team_name": "Real Betis"
+  },
+  "401883076": {
+   "away": "Ceuta",
+   "combo": {
+    "fair_odds": 2.385,
+    "fav": "H",
+    "odds": 2.22,
+    "p": 0.4193,
+    "result": null
+   },
+   "country": "Espanha 2",
+   "fair_odds": 1.554,
+   "goals": null,
+   "home": "Eldense",
+   "id": "401883076",
+   "kickoff": "2027-01-04T20:00:00",
+   "lam": 1.031,
+   "league": "esp.2",
+   "line": 0.5,
+   "odds": 1.45,
+   "p": 0.6433,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Ceuta"
+  },
+  "401883299": {
+   "away": "RC Celta Fortuna",
+   "combo": {
+    "fair_odds": 2.343,
+    "fav": "H",
+    "odds": 2.18,
+    "p": 0.4268,
+    "result": null
+   },
+   "country": "Espanha 2",
+   "fair_odds": 1.447,
+   "goals": null,
+   "home": "Leganés",
+   "id": "401883299",
+   "kickoff": "2027-01-04T18:00:00",
+   "lam": 1.174,
+   "league": "esp.2",
+   "line": 0.5,
+   "odds": 1.35,
+   "p": 0.6909,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "RC Celta Fortuna"
   },
   "401885353": {
    "away": "Académico de Viseu",
@@ -2051,6 +2190,33 @@
    "stake": 10.0,
    "team": "A",
    "team_name": "Académico de Viseu"
+  },
+  "401885400": {
+   "away": "Maritimo",
+   "combo": {
+    "fair_odds": 2.333,
+    "fav": "H",
+    "odds": 2.17,
+    "p": 0.4287,
+    "result": null
+   },
+   "country": "Portugal",
+   "fair_odds": 1.454,
+   "goals": null,
+   "home": "Estoril",
+   "id": "401885400",
+   "kickoff": "2027-01-04T20:15:00",
+   "lam": 1.163,
+   "league": "P1",
+   "line": 0.5,
+   "odds": 1.35,
+   "p": 0.6876,
+   "result": null,
+   "score": null,
+   "side": "O",
+   "stake": 5.0,
+   "team": "A",
+   "team_name": "Maritimo"
   },
   "401888220": {
    "away": "Kocaelispor",
@@ -2324,5 +2490,5 @@
    "team_name": "Vicenza"
   }
  },
- "updated_at": "2027-01-01T21:19:32.367232Z"
+ "updated_at": "2027-01-02T02:40:59.924971Z"
 }
